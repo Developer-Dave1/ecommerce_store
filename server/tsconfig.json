@@ -11,6 +11,11 @@
     ]
   },
   "files": [
+    "controllers/cartController.ts",
+    "controllers/productsController.ts",
+    "controllers/reviewsControllers.ts",
+    "controllers/userController.ts",
+    "types/sessionTypes.d.ts",
     "models/cartModels.ts",
     "models/productModels.ts",
     "models/reviewsModels.ts",

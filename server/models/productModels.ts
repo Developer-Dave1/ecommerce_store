@@ -1,12 +1,13 @@
-import type { Client } from 'pg';
-import type { Product, ProductRow, ProductUpdate } from '../types/productTypes';
+import type { QueryClient } from '../types/dbTypes';
+import type { Product, ProductUpdate } from '../../sharedTypes/productTypes';
+import type { ProductRow } from '../types/modelTypes';
 
 function describeError(error: unknown): string {
   return error instanceof Error ? `${error.name} - ${error.message}` : String(error);
 }
 
 export async function updateProduct(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id'],
   values: ProductUpdate
 ): Promise<ProductRow | null> {
@@ -27,7 +28,7 @@ export async function updateProduct(
 }
 
 export async function addProduct(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productName: Product['product_name'],
   price: ProductUpdate['price'],
   quantity: Product['quantity']
@@ -45,7 +46,7 @@ export async function addProduct(
 }
 
 export async function deleteProduct(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id']
 ): Promise<ProductRow | null> {
   try {
@@ -67,7 +68,7 @@ export async function deleteProduct(
 }
 
 export async function changeProductName(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id'],
   newName: Product['product_name']
 ): Promise<ProductRow | null | undefined> {
@@ -94,7 +95,7 @@ export async function changeProductName(
 }
 
 export async function changePrice(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id'],
   newPrice: ProductUpdate['price']
 ): Promise<ProductRow | null | undefined> {
@@ -125,7 +126,7 @@ export async function changePrice(
 }
 
 export async function changeQuantity(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id'],
   newQuantity: Product['quantity']
 ): Promise<ProductRow | null | undefined> {
@@ -157,7 +158,7 @@ export async function changeQuantity(
 }
 
 export async function amountInStock(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id']
 ): Promise<number | null> {
   try {
@@ -183,7 +184,7 @@ export async function amountInStock(
 }
 
 export async function getProductName(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id']
 ): Promise<string | null> {
   try {
@@ -202,7 +203,7 @@ export async function getProductName(
 }
 
 export async function isInStock(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id']
 ): Promise<boolean | null> {
   try {
@@ -224,7 +225,7 @@ export async function isInStock(
 }
 
 export async function productsInStock(
-  client: Pick<Client, 'query'>
+  client: QueryClient
 ): Promise<string[]> {
   try {
     const result = await client.query<ProductRow>('SELECT * FROM products WHERE quantity > 0');
@@ -245,7 +246,7 @@ export async function productsInStock(
 }
 
 export async function getProductByID(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id']
 ): Promise<ProductRow | null> {
   try {
@@ -264,7 +265,7 @@ export async function getProductByID(
 }
 
 export async function getAllProducts(
-  client: Pick<Client, 'query'>
+  client: QueryClient
 ): Promise<ProductRow[]> {
   try {
     const result = await client.query<ProductRow>('SELECT * FROM products ORDER BY product_name ASC');
@@ -282,7 +283,7 @@ export async function getAllProducts(
 }
 
 export async function productDoesntExist(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   product_name: Product['product_name']
 ): Promise<boolean> {
   try {
@@ -303,7 +304,7 @@ export async function productDoesntExist(
 }
 
 export async function getProductByType(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   product_type: Product['product_type']
 ): Promise<ProductRow[] | null> {
   try {
@@ -323,7 +324,7 @@ export async function getProductByType(
 }
 
 export async function changeProductDescription(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   product_id: Product['id'],
   description: Product['description']
 ): Promise<true | null> {

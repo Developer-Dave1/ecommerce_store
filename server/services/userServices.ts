@@ -1,10 +1,10 @@
 import { hash } from 'bcrypt';
-import type { Client } from 'pg';
+import type { QueryClient } from '../types/dbTypes';
 import * as UserModels from '../models/userModels';
-import type { UserRow } from '../types/userTypes';
+import type { UserRow } from '../types/modelTypes';
 
 export async function createUser(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   username: UserRow['username'],
   password: string
 ): Promise<UserRow> {
@@ -13,7 +13,7 @@ export async function createUser(
 }
 
 export async function userExists(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   username: UserRow['username']
 ): Promise<boolean> {
   const user = await UserModels.userExists(client, username);
@@ -21,7 +21,7 @@ export async function userExists(
 }
 
 export async function findUserByUsername(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   username: UserRow['username']
 ): Promise<UserRow | undefined> {
   return UserModels.findUserByUsername(client, username);

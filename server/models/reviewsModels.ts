@@ -1,8 +1,9 @@
-import type { Client } from 'pg';
-import type { Review, ReviewRow } from '../types/reviewTypes';
+import type { QueryClient } from '../types/dbTypes';
+import type { Review } from '../../sharedTypes/reviewTypes';
+import type { ReviewRow } from '../types/modelTypes';
 
 export async function getProductReviews(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: NonNullable<Review['product_id']>
 ): Promise<ReviewRow[]> {
   try {
@@ -23,7 +24,7 @@ export async function getProductReviews(
 }
 
 export async function postReview(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: NonNullable<Review['product_id']>,
   userID: NonNullable<Review['user_id']>,
   comment: Review['comment'],
@@ -45,7 +46,7 @@ export async function postReview(
 }
 
 export async function deleteReview(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   user_id: NonNullable<Review['user_id']>,
   product_id: NonNullable<Review['product_id']>
 ): Promise<void> {
@@ -68,7 +69,7 @@ export async function deleteReview(
 }
 
 export async function getReviewsFromUserForSpecificProduct(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   user_id: NonNullable<Review['user_id']>,
   productID: NonNullable<Review['product_id']>
 ): Promise<ReviewRow[]> {

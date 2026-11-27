@@ -1,8 +1,8 @@
-import type { Client } from 'pg';
-import type { UserRow } from '../types/userTypes';
+import type { QueryClient } from '../types/dbTypes';
+import type { UserRow } from '../types/modelTypes';
 
 export async function createUser(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   username: UserRow['username'],
   hashedPassword: UserRow['password']
 ): Promise<UserRow> {
@@ -15,7 +15,7 @@ export async function createUser(
 }
 
 export async function findUserByUsername(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   username: UserRow['username']
 ): Promise<UserRow | undefined> {
   const result = await client.query<UserRow>(

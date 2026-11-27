@@ -1,8 +1,8 @@
-import type { Client } from 'pg';
-import type { CartItemRow } from '../types/cartTypes';
+import type { QueryClient } from '../types/dbTypes';
+import type { CartItemRow } from '../types/modelTypes';
 
 export async function addToCart(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   user_id: number,
   product_id: CartItemRow['product_id'],
   quantityToAdd: CartItemRow['quantity']
@@ -29,7 +29,7 @@ export async function addToCart(
 }
 
 export async function deleteFromCart(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   user_id: number,
   product_id: CartItemRow['product_id']
 ): Promise<void> {
@@ -46,7 +46,7 @@ export async function deleteFromCart(
 }
 
 export async function allCartItems(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   user_id: number
 ): Promise<CartItemRow[]> {
   try {

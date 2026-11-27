@@ -5,6 +5,12 @@
   "directories": {
     "lib": "lib"
   },
+  "imports": {
+    "#db-client": {
+      "types": "./lib/client.d.ts",
+      "default": "./lib/client.js"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
@@ -17,6 +23,8 @@
   "description": "",
   "dependencies": {
     "@types/bcrypt": "6.0.0",
+    "@types/express": "5.0.6",
+    "@types/express-session": "1.18.2",
     "@types/pg": "8.16.0",
     "bcrypt": "^6.0.0",
     "browser-sync": "^3.0.4",

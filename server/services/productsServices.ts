@@ -1,6 +1,7 @@
-import type { Client } from 'pg';
+import type { QueryClient } from '../types/dbTypes';
 import * as ProductModel from '../models/productModels';
-import type { Product, ProductRow, ProductUpdate } from '../types/productTypes';
+import type { Product, ProductUpdate } from '../../sharedTypes/productTypes';
+import type { ProductRow } from '../types/modelTypes';
 
 export function validNameLength(product_name: Product['product_name']): void {
   if (product_name.length > 50) {
@@ -11,7 +12,7 @@ export function validNameLength(product_name: Product['product_name']): void {
 }
 
 export async function createProduct(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   product_name: Product['product_name'],
   price: ProductUpdate['price'],
   quantity: Product['quantity']
@@ -31,7 +32,7 @@ export async function createProduct(
 }
 
 export async function deleteProduct(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id']
 ): Promise<ProductRow | null> {
   const product = await ProductModel.getProductByID(client, productID);
@@ -42,7 +43,7 @@ export async function deleteProduct(
 }
 
 export async function renameProduct(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id'],
   newName: Product['product_name']
 ): Promise<ProductRow | null | undefined> {
@@ -57,7 +58,7 @@ export async function renameProduct(
 }
 
 export async function changePrice(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id'],
   newPrice: ProductUpdate['price']
 ): Promise<ProductRow | null | undefined> {
@@ -74,7 +75,7 @@ export async function changePrice(
 }
 
 export async function changeQuantity(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id'],
   newQuantity: Product['quantity']
 ): Promise<ProductRow | null | undefined> {
@@ -91,19 +92,19 @@ export async function changeQuantity(
 }
 
 export async function amountInStock(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id']
 ): Promise<number | null> {
   return await ProductModel.amountInStock(client, productID);
 }
 
 export async function getProductName(
-  client: Pick<Client, 'query'>,
+  client: QueryClient,
   productID: Product['id']
 ): Promise<string | null> {
   return await ProductModel.getProductName(client, productID);
 }
 
-export async function getAllProducts(client: Pick<Client, 'query'>): Promise<ProductRow[]> {
+export async function getAllProducts(client: QueryClient): Promise<ProductRow[]> {
   return await ProductModel.getAllProducts(client);
 }
