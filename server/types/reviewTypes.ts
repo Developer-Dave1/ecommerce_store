@@ -1,13 +1,10 @@
-import { Product } from "./productTypes";
+import type { Product } from "./productTypes";
 
-interface Review {
-  id: number;
-  product_id: number | null;
-  user_id: number | null;
-  comment: string | null;
-  created_at: string | null;
-  username: string | null;
-}
+import type { Review } from "../../sharedTypes/reviewTypes";
+
+export type ReviewRow = Omit<Review, "created_at"> & {
+  created_at: Date | null;
+};
 
 interface ProductReviewsProps {
   product: Product;
@@ -19,5 +16,6 @@ interface ReviewFormProps {
   onReviewSubmitted: () => void;
 }
 
-export {Review, ProductReviewsProps, ReviewFormProps}
+export type { Review } from "../../sharedTypes/reviewTypes";
+export type { ProductReviewsProps, ReviewFormProps };
 

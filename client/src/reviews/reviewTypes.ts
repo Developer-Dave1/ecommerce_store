@@ -1,11 +1,4 @@
-interface Review {
-  id: number;
-  product_id: number | null;
-  user_id: number | null;
-  comment: string | null;
-  created_at: string | null;
-  username: string | null;
-}
+export type { Review } from "../../../sharedTypes/reviewTypes";
 
 interface ProductReviewsProps {
   username: string;
@@ -18,4 +11,4 @@ interface ReviewFormProps {
   onReviewSubmitted: () => void;
 }
 
-export type { Review, ProductReviewsProps, ReviewFormProps };
+export type { ProductReviewsProps, ReviewFormProps };

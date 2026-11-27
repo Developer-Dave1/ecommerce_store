@@ -1,5 +1,7 @@
+import type { LoginIdentity } from "../../../sharedTypes/userTypes";
+
 interface LoginPageProps {
-  onLoginSuccess: (username: string, isAdmin: boolean) => void;
+  onLoginSuccess: (username: LoginIdentity["username"], isAdmin: LoginIdentity["isAdmin"]) => void;
 }
 
 interface isAuthenticatedProps {

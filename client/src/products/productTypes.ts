@@ -1,19 +1,6 @@
-interface Product {
-  id: number,
-  product_name: string,
-  price: string,
-  quantity: number,
-  image_url: string,
-  product_type: string,
-  description: string
-}
+import type { Product, ProductUpdate } from "../../../sharedTypes/productTypes";
 
-type ProductUpdate = {
-  product_name: string;
-  price: number;
-  quantity: number;
-  description: string;
-};
+export type { Product, ProductUpdate } from "../../../sharedTypes/productTypes";
 
 interface AllProductsProps {
   onAddToCartClick: (product: Product) => void;
@@ -56,4 +43,4 @@ interface EditProductProps {
 
 
 
-export {Product, ProductUpdate, ProductCardProps, ProductCardPreviewProps, ProductPageProps, AllProductsProps, EditProductProps}
+export {ProductCardProps, ProductCardPreviewProps, ProductPageProps, AllProductsProps, EditProductProps}
