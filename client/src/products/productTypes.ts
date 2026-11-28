@@ -21,10 +21,9 @@ interface ProductPageProps {
 interface ProductCardProps {
   id: number;
   name: string;
-  description: string;
   image: string;
   imageFit?: "contain" | "cover";
-  disabled?: boolean;
+  quantity: number;
   onAddToCartClick: () => void;
 }
 

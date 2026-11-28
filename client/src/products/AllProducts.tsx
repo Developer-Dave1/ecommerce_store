@@ -16,9 +16,8 @@ const AllProducts = ({
             key={product.id}
             id={product.id}
             name={product.product_name}
-            //description={product.description}
             image={product.image_url}
-            disabled={product.quantity <= 0}
+            quantity={product.quantity}
             onAddToCartClick={() =>
               onAddToCartClick(product)
             }

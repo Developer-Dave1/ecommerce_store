@@ -1,14 +1,14 @@
 -- Preserve existing products and inventory when the catalog seed is rerun.
 INSERT INTO products (product_name, price, quantity, image_url, product_type, description) VALUES
     ('Classic Hoodie', 39.99, 25, '/images/products/classichoodie.jpeg', 'clothing', 'Finally block out your neighbors saxophone practice, your coworkers loud phone calls, and that one mystery bird outside your window at 5 a.m. Slip these on, and enjoy your own personal silent movie — starring you, ignoring the world.'),
-    ('Wireless Mouse', 24.99, 50, '/images/products/wirelessmouse.jpg', 'electronics', ' Finally cut the cord — no more getting tangled like last nights spaghetti. Smooth, fast, and so precise it might just help you finally hit "save" instead of "close without saving." Your desks new best friend.'),
-    ('USB-C Charger 65W', 29.99, 40, 'images/products/usbcharger.jpg', 'electronics', 'No description need here. You know what it does and you know you need it.'),
-    ('Noise Cancelling Headphones', 89.95, 15, '/images/products/headphones.jpeg', 'electronics', 'Finally block out your neighbors saxophone practice, your coworkers loud phone calls, and that one mystery bird outside your window at 5 a.m. Slip these on, and enjoy your own personal silent movie — starring you, ignoring the world.'),
+    ('Wireless Mouse', 24.99, 50, '/images/products/wirelessmouse-essentials.jpg', 'electronics', ' Finally cut the cord — no more getting tangled like last nights spaghetti. Smooth, fast, and so precise it might just help you finally hit "save" instead of "close without saving." Your desks new best friend.'),
+    ('USB-C Charger 65W', 29.99, 40, '/images/products/usbcharger-essentials-v2.jpg', 'electronics', 'No description need here. You know what it does and you know you need it.'),
+    ('Noise Cancelling Headphones', 89.95, 15, '/images/products/headphones-essentials.jpg', 'electronics', 'Finally block out your neighbors saxophone practice, your coworkers loud phone calls, and that one mystery bird outside your window at 5 a.m. Slip these on, and enjoy your own personal silent movie — starring you, ignoring the world.'),
     ('Stainless Steel Water Bottle', 19.99, 60, '/images/products/waterbottle.jpeg', 'wellness', 'This sleek stainless steel water bottle keeps your drinks icy cold or lava-level hot for hours — because nobody likes lukewarm coffee or sad, tepid water. Take it to the gym, the office, or on your quest to finally fold that pile of laundry. Hydrate like a champ!'),
-    ('Laptop Backpack', 49.99, 20, '/images/products/backpack.jpg', 'general', 'Carries your laptop, snacks, and questionable life choices — all in one sleek, comfy package. Great for commuting, traveling, or just pretending youre organized. Bonus: it makes you look like you actually know where youre going.'),
-    ('Yoga Mat', 25.00, 30, '/images/products/yogamat.jpg', 'wellness', 'Look, its a yoga mat. Its not going to align your chakras for you or whisper sweet “oms” in your ear — but it will keep your knees from crying during cat-cow'),
-    ('Bluetooth Speaker', 34.99, 10, ' /images/products/bluetoothspeaker.jpg', 'electronics', 'Turns any room, park, or shower into your personal concert venue. Crisp sound, deep bass, and zero awkward aux cord fights. Just beware: once you hit play, your friends might never leave.'),
-    ('Portable SSD 1TB', 99.99, 0, '/images/products/ssdharddrive.jpg', 'electronics', 'Tiny enough to fit in your pocket, but big enough to hold all your photos, movies, unfinished novels, and that giant folder labeled "Important Stuff." Sure it is. Anyway, fast, sleek, and so reliable you will wonder why you ever trusted those old dusty hard drives.'),
+    ('Laptop Backpack', 49.99, 20, '/images/products/backpack-essentials.jpg', 'general', 'Carries your laptop, snacks, and questionable life choices — all in one sleek, comfy package. Great for commuting, traveling, or just pretending youre organized. Bonus: it makes you look like you actually know where youre going.'),
+    ('Yoga Mat', 25.00, 30, '/images/products/yogamat-essentials.jpg', 'wellness', 'Look, its a yoga mat. Its not going to align your chakras for you or whisper sweet “oms” in your ear — but it will keep your knees from crying during cat-cow'),
+    ('Bluetooth Speaker', 34.99, 10, '/images/products/bluetoothspeaker-essentials.jpg', 'electronics', 'Turns any room, park, or shower into your personal concert venue. Crisp sound, deep bass, and zero awkward aux cord fights. Just beware: once you hit play, your friends might never leave.'),
+    ('Portable SSD 1TB', 99.99, 0, '/images/products/ssdharddrive-essentials-v2.jpg', 'electronics', 'Tiny enough to fit in your pocket, but big enough to hold all your photos, movies, unfinished novels, and that giant folder labeled "Important Stuff." Sure it is. Anyway, fast, sleek, and so reliable you will wonder why you ever trusted those old dusty hard drives.'),
     ('USB-C Hub', 34.99, 28, '/images/products/usb-c-hub.jpg', 'electronics', 'Give your laptop a few extra ports for your monitor, flash drive, and the cable you keep plugging in upside down.'),
     ('Wireless Earbuds', 49.99, 32, '/images/products/wireless-earbuds.jpg', 'electronics', 'Pocket-sized earbuds with a charging case for commutes, playlists, and the podcast you swear you will finish this week.'),
     ('Compact Mechanical Keyboard', 69.99, 18, '/images/products/compact-mechanical-keyboard.jpg', 'electronics', 'A compact mechanical keyboard with room for arrow keys and just enough desk space left over for your coffee.'),
@@ -21,6 +21,23 @@ INSERT INTO products (product_name, price, quantity, image_url, product_type, de
     ('Desk Mat', 21.99, 30, '/images/products/desk-mat.jpg', 'general', 'A charcoal desk mat with stitched edges and space for your keyboard and mouse. Crumbs will feel right at home, too.'),
     ('Tech Organizer Pouch', 24.99, 25, '/images/products/tech-organizer-pouch.jpg', 'general', 'A zippered pouch for chargers, cables, and the adapters you only seem to need when they are at home.')
 ON CONFLICT (product_name) DO NOTHING;
+
+-- Update legacy catalog images while preserving custom image URLs.
+UPDATE products
+SET image_url = branded_images.new_url
+FROM (VALUES
+    ('Laptop Backpack', 'images/products/backpack.jpg', '/images/products/backpack-essentials.jpg'),
+    ('Yoga Mat', 'images/products/yogamat.jpg', '/images/products/yogamat-essentials.jpg'),
+    ('Wireless Mouse', 'images/products/wirelessmouse.jpg', '/images/products/wirelessmouse-essentials.jpg'),
+    ('USB-C Charger 65W', 'images/products/usbcharger.jpg', '/images/products/usbcharger-essentials-v2.jpg'),
+    ('USB-C Charger 65W', 'images/products/usbcharger-essentials.jpg', '/images/products/usbcharger-essentials-v2.jpg'),
+    ('Noise Cancelling Headphones', 'images/products/headphones.jpeg', '/images/products/headphones-essentials.jpg'),
+    ('Portable SSD 1TB', 'images/products/ssdharddrive.jpg', '/images/products/ssdharddrive-essentials-v2.jpg'),
+    ('Portable SSD 1TB', 'images/products/ssdharddrive-essentials.jpg', '/images/products/ssdharddrive-essentials-v2.jpg'),
+    ('Bluetooth Speaker', 'images/products/bluetoothspeaker.jpg', '/images/products/bluetoothspeaker-essentials.jpg')
+) AS branded_images (product_name, old_path, new_url)
+WHERE products.product_name = branded_images.product_name
+  AND ltrim(btrim(products.image_url), '/') = branded_images.old_path;
 
 -- Fictional reviews for the sample catalog. They are not tied to customer accounts.
 WITH sample_reviews (product_name, username, comment) AS (

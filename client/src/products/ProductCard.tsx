@@ -6,10 +6,9 @@ import "./products.css";
 const ProductCard = ({
   id,
   name,
-  description,
   image,
   imageFit = "cover",
-  disabled,
+  quantity,
   onAddToCartClick,
 }: ProductCardProps) => {
   return (
@@ -17,29 +16,24 @@ const ProductCard = ({
       <img
         src={image || undefined}
         className={`card-img-top product-card-image${imageFit === "contain" ? " product-card-image--contain" : ""}`}
-        alt={name} 
+        alt={name}
       />
 
       <div className="card-body">
         <h5 className="card-title">{name}</h5>
 
-        <p className="card-text">
-          {description}
-        </p>
+        <p className="mb-0 small text-body-secondary">{quantity} in stock</p>
 
         <div className="d-flex flex-wrap gap-2">
-        <Link
-          to={`/product/${id}`}
-          className="btn btn-primary"
-        >
-          Product Details
-        </Link>
+          <Link to={`/product/${id}`} className="btn btn-primary">
+            Product Details
+          </Link>
 
-        <AddToCartButton
-          variant="dark"
-          onClick={onAddToCartClick}
-          disabled={disabled}
-        />
+          <AddToCartButton
+            variant="dark"
+            onClick={onAddToCartClick}
+            disabled={quantity <= 0}
+          />
         </div>
       </div>
     </div>
