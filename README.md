@@ -6,6 +6,26 @@ Essentials is a full-stack e-commerce application built with React, TypeScript, 
 
 **Status:** In development. The React storefront integrates with authentication, product listing, saved carts, reviews, and admin editing. Some product API handlers remain incomplete. Checkout and payments are not implemented.
 
+## Storefront demos
+
+### Saved cart and stock updates
+
+Add a product to the cart, refresh to see the saved item, and remove it to release the reserved stock.
+
+![Adding and removing a saved cart item](docs/demo/savecartstockupdates.gif)
+
+### Posting and deleting a review
+
+Open a product, post a review, and delete it from the same page.
+
+![Posting and deleting a product review](docs/demo/postanddeletereview.gif)
+
+### Editing a product as an admin
+
+Open the product editor, change a product detail, and save the update.
+
+![Editing the Bluetooth Speaker as an administrator](docs/demo/editproductasadmin.gif)
+
 ## Features
 
 ### React storefront
