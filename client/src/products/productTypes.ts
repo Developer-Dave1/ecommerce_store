@@ -1,4 +1,5 @@
 import type { Product, ProductUpdate } from "../../../sharedTypes/productTypes";
+import type { Feedback } from "../layout/layoutTypes";
 
 export type { Product, ProductUpdate } from "../../../sharedTypes/productTypes";
 
@@ -13,6 +14,7 @@ interface ProductPageProps {
   products: Product[];
   onAddToCartClick: (product: Product) => void;
   onUpdateProduct: (productId: number, values: ProductUpdate) => Promise<void>;
+  onFeedback: (feedback: Feedback | null) => void;
   isAdmin: boolean;
 }
 
@@ -38,6 +40,7 @@ type ProductCardPreviewProps = Pick<
 interface EditProductProps {
   product: Product;
   onCancel: () => void;
+  onFeedback: ProductPageProps["onFeedback"];
   updateProduct: (values: ProductUpdate) => Promise<void>;
 }
 

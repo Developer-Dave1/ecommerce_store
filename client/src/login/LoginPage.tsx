@@ -1,20 +1,20 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import type { LoginPageProps } from "./loginTypes";
-import { TitleImage } from "../layout/Layout";
+import { MessageBar, NavBar, TitleImage } from "../layout/Layout";
 import { Signup } from "../signup/signup";
 import "./login.css";
 
-const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
+const LoginPage = ({ feedback, onFeedback, onLoginSuccess, onBackToProducts }: LoginPageProps) => {
   const navigate = useNavigate();
+  const usernameInput = useRef<HTMLInputElement>(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const [showSignup, setShowSignup] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+    onFeedback(null);
 
     try {
       const response = await fetch("/login", {
@@ -30,21 +30,39 @@ const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
         onLoginSuccess(username, data.isAdmin);
 
       } else {
-        setError("Login failed. Check your username and password.");
+        onFeedback({ text: "Login failed. Check your username and password.", variant: "danger" });
       }
     } catch {
-      setError("Unable to connect. Please try again.");
+      onFeedback({ text: "Unable to connect. Please try again.", variant: "danger" });
     }
   }
 
   return (
     <div className="login-page">
       <TitleImage image="/src/assets/title-image.png" />
+      <NavBar
+        isAuthenticated={false}
+        allProductsClick={() => {
+          navigate("/");
+          onBackToProducts();
+        }}
+        onAuthClick={() => {
+          onFeedback(null);
+          setShowSignup(false);
+          usernameInput.current?.focus();
+        }}
+      />
+      <MessageBar feedback={feedback} />
       <main className="login-page__main">
         {showSignup ? (
           <Signup
-            onBackToLogin={() => setShowSignup(false)}
+            onFeedback={onFeedback}
+            onBackToLogin={() => {
+              onFeedback(null);
+              setShowSignup(false);
+            }}
             onSignupSuccess={(username, isAdmin) => {
+              onFeedback({ text: "Account created successfully.", variant: "success" });
               navigate("/", { replace: true });
               onLoginSuccess(username, isAdmin);
             }}
@@ -55,6 +73,7 @@ const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
             <label htmlFor="username">Username</label>
             <input
               id="username"
+              ref={usernameInput}
               type="text"
               autoComplete="username"
               value={username}
@@ -71,14 +90,13 @@ const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
               onChange={(event) => setPassword(event.target.value)}
               required
             />
-            {error && <p className="login-form__error" role="alert">{error}</p>}
-            <button type="submit">Log in</button>
+            <button type="submit">Login</button>
             <button
               type="button"
               className="login-form__secondary"
               onClick={() => {
                 setPassword("");
-                setError("");
+                onFeedback(null);
                 setShowSignup(true);
               }}
             >

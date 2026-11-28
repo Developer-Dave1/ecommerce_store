@@ -1,5 +1,5 @@
-import { Outlet, useNavigate, useLocation } from "react-router";
-import type { LayoutProps, TitleImageProps, NavBarProps, MessageBarText } from "./layoutTypes";
+import { Outlet, useNavigate } from "react-router";
+import type { LayoutProps, TitleImageProps, NavBarProps, Feedback } from "./layoutTypes";
 import { LogoutButton } from "../buttons/Buttons";
 import "./layout.css";
 import essentialsLogo from "../assets/essentials-favicon.png";
@@ -57,31 +57,25 @@ const Footer = () => {
 }
 
 
-const NavBar = ({
-  isAdmin,
-  logoutLabel,
-  onLogoutClick,
-  allProductsClick,
-  myCartClick,
-  cartCount
-}: NavBarProps) => {
+const NavBar = (props: NavBarProps) => {
 
     return (
     <nav className="navbar navbar-expand-lg bg-dark navbar-dark shadow-sm">
       <div className="container">
         <div className="ms-auto d-flex gap-2">
           <ul className="navbar-nav justify-content-end flex-grow-1 gap-3 pe-3">
-            <button type="button" className="btn btn-outline-light" onClick={allProductsClick}>
-            All Products
+            <button type="button" className="btn btn-outline-light" onClick={props.allProductsClick}>
+              All Products
             </button>
-
-            <button type="button" className="btn btn-primary position-relative" onClick={myCartClick}>
-              <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{cartCount}</span>
-              My Cart 
-            </button>
+            {props.cart && (
+              <button type="button" className="btn btn-primary position-relative" onClick={props.cart.onClick}>
+                <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{props.cart.count}</span>
+                My Cart
+              </button>
+            )}
             <li className="d-flex align-items-center gap-4">
-              <LogoutButton label={logoutLabel} onClick={onLogoutClick} />
-              {isAdmin && (
+              <LogoutButton label={props.isAuthenticated ? "Logout" : "Login"} onClick={props.onAuthClick} />
+              {props.isAuthenticated && props.isAdmin && (
                 <span className="badge rounded-pill text-bg-warning px-3 py-2">Admin</span>
               )}
             </li>
@@ -92,19 +86,17 @@ const NavBar = ({
   );
 };
 
-const MessageBar = ({message}: MessageBarText) => {
+const MessageBar = ({ feedback }: { feedback: Feedback | null }) => {
   return (
-    <div className="alert alert-primary mb-0">
-      {message}
+    <div className="container store-status d-flex justify-content-center text-center" role="status" aria-atomic="true">
+      {feedback && <div className={`alert alert-${feedback.variant} mb-0`}>{feedback.text}</div>}
     </div>
-    
   );
 }
 
 
-function LayoutComponents({ showMessage, cartCount, onLogoutSuccess, isAdmin }: LayoutProps) {
+function LayoutComponents({ feedback, cartCount, onLoginClick, onLogoutSuccess, isAuthenticated, isAdmin }: LayoutProps) {
   const navigate = useNavigate();
-  const location = useLocation();
 
   return (
     <>
@@ -113,20 +105,15 @@ function LayoutComponents({ showMessage, cartCount, onLogoutSuccess, isAdmin }: 
       />
 
       <NavBar
+        isAuthenticated={isAuthenticated}
         isAdmin={isAdmin}
-        logoutLabel="Logout"
-        onLogoutClick={() => logoutUser(onLogoutSuccess)}
+        onAuthClick={isAuthenticated ? () => logoutUser(onLogoutSuccess) : onLoginClick}
         allProductsClick={() => navigate("/")}
-        myCartClick={() => navigate("/cart")}
-        cartCount={cartCount}
+        cart={{ count: cartCount, onClick: () => navigate("/cart") }}
       />
 
 
-      <div className="container store-status d-flex justify-content-center text-center" role="status" aria-live="polite">
-        {showMessage && location.pathname !== "/cart" && (
-          <MessageBar message="Added to cart!" />
-        )}
-      </div>
+      <MessageBar feedback={feedback} />
 
       <Outlet />
 

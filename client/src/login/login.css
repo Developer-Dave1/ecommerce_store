@@ -81,11 +81,3 @@
 .login-form .login-form__secondary:hover {
   background: #edf5fd;
 }
-
-.login-form__error {
-  padding: 0.75rem;
-  border: 1px solid #efbdc3;
-  border-radius: 0.5rem;
-  background: #fff1f2;
-  color: #9b1c2c;
-}

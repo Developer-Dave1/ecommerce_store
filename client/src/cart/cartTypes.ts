@@ -2,6 +2,7 @@ import type { Product } from "../products/productTypes";
 
 type CartPageProps = {
   items: Product[];
+  isLoading: boolean;
   onRemoveItem: (id: number) => void;
 };
 

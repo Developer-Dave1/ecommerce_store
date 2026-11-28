@@ -13,6 +13,7 @@ const ProductPage = ({
   inventoryProducts,
   onAddToCartClick,
   onUpdateProduct,
+  onFeedback,
   isAdmin, 
 }: ProductPageProps) => {
   const { productId } = useParams();
@@ -70,7 +71,10 @@ const ProductPage = ({
 
         {isAdmin && isEditing && inventoryProduct && (
           <div className="product-page-details mx-auto mb-4">
-            <EditProduct key={inventoryProduct.id} product={inventoryProduct} onCancel={() => setIsEditing(false)} updateProduct={async (values) => {
+            <EditProduct key={inventoryProduct.id} product={inventoryProduct} onFeedback={onFeedback} onCancel={() => {
+              onFeedback(null);
+              setIsEditing(false);
+            }} updateProduct={async (values) => {
               await onUpdateProduct(product.id, values);
               setIsEditing(false);
             }}
@@ -106,29 +110,29 @@ const ProductPage = ({
 };
 
 
-const EditProduct = ({product, onCancel, updateProduct}: EditProductProps) => {
+const EditProduct = ({product, onCancel, onFeedback, updateProduct}: EditProductProps) => {
   const [productName, setProductName] = useState(product.product_name);
   const [price, setPrice] = useState(product.price);
   const [quantity, setQuantity] = useState(String(product.quantity));
   const [description, setDescription] = useState(product.description);
-  const [error, setError] = useState("");
+  const reportError = (text: string) => onFeedback({ text, variant: "danger" });
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+    onFeedback(null);
 
     if (productName.trim() === '' || productName.trim().length > 50) {
-      setError('Product name must be between 1 and 50 characters.');
+      reportError('Product name must be between 1 and 50 characters.');
       return;
     }
 
     if (price.trim() === '') {
-      setError('Please provide a price.');
+      reportError('Please provide a price.');
       return;
     }
 
     if (quantity.trim() === '') {
-      setError('Please provide a quantity.');
+      reportError('Please provide a quantity.');
       return;
     }
 
@@ -140,19 +144,19 @@ const EditProduct = ({product, onCancel, updateProduct}: EditProductProps) => {
     }
 
     if (!Number.isSafeInteger(valuesObject.quantity) || valuesObject.quantity < 0 || valuesObject.quantity > 100) {
-      setError('Quantity must be a whole number between 0 and 100.');
+      reportError('Quantity must be a whole number between 0 and 100.');
       return;
     }
 
     if (!Number.isFinite(valuesObject.price) || valuesObject.price < 0.01 || valuesObject.price > 100) {
-      setError('Price must be between $0.01 and $100.00.');
+      reportError('Price must be between $0.01 and $100.00.');
       return;
     }
 
     try {
       await updateProduct(valuesObject);
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Unable to update product. Please try again.');
+      reportError(error instanceof Error ? error.message : 'Unable to update product. Please try again.');
     }
 
   }
@@ -162,7 +166,6 @@ const EditProduct = ({product, onCancel, updateProduct}: EditProductProps) => {
       <div className="d-flex align-items-center justify-content-between gap-3 mb-4">
         <h3 id="edit-product-title" className="h4 mb-0">Edit product</h3>
       </div>
-        {error && <span id="error-message-span" className="alert alert-danger" role="alert">{error}</span>}
       <form className="row g-3" onSubmit={handleSubmit}>
         <div className="col-sm-8">
           <label htmlFor="edit-product-name" className="form-label fw-semibold">Name</label>

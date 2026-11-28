@@ -8,6 +8,10 @@ export default defineConfig({
       '/logout': 'http://localhost:3000',
       '/products': 'http://localhost:3000',
       '/admin': 'http://localhost:3000',
+      '/api/cart': {
+        target: 'http://localhost:3000',
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
       '/images': 'http://localhost:3000',
     },
   },

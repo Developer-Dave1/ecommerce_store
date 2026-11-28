@@ -55,7 +55,7 @@ const ProductReviews = ({ username, productId}: ProductReviewsProps) => {
         <strong className="d-block mb-2">{review.username}</strong>
         <div className="d-flex align-items-start justify-content-between gap-3">
           <p className="mb-0 text-break review-comment flex-grow-1">{review.comment}</p>
-          {review.username === username && (
+          {username && review.username === username && (
             <button type="button" className="btn btn-danger btn-sm flex-shrink-0" onClick={deleteReview}>
               Delete
             </button>
@@ -65,11 +65,13 @@ const ProductReviews = ({ username, productId}: ProductReviewsProps) => {
       ))}
     </div>
 
-    <ReviewForm
-      username={username}
-      productId={productId}
-      onReviewSubmitted={() => setRefreshCount((count) => count + 1)}
-    />
+    {username && (
+      <ReviewForm
+        username={username}
+        productId={productId}
+        onReviewSubmitted={() => setRefreshCount((count) => count + 1)}
+      />
+    )}
   </section>
   );
 };

@@ -1,7 +1,9 @@
 type LayoutProps = {
+  isAuthenticated: boolean;
   isAdmin: boolean;
+  onLoginClick: () => void;
   onLogoutSuccess: () => void;
-  showMessage: boolean;
+  feedback: Feedback | null;
   cartCount: number;
 };
 
@@ -9,17 +11,14 @@ interface TitleImageProps {
   image: string;
 }
 
-interface NavBarProps {
-  isAdmin: boolean;
-  logoutLabel: string;
-  onLogoutClick: () => void;
+type NavBarProps = {
+  isAuthenticated: boolean;
+  isAdmin?: boolean;
+  onAuthClick: () => void;
   allProductsClick: () => void;
-  myCartClick: () => void;
-  cartCount: number;
-}
+  cart?: { count: number; onClick: () => void };
+};
 
-interface MessageBarText {
-  message: string;
-}
+type Feedback = { text: string; variant: "success" | "warning" | "danger" };
 
-export type { LayoutProps, TitleImageProps, NavBarProps, MessageBarText };
+export type { LayoutProps, TitleImageProps, NavBarProps, Feedback };

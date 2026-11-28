@@ -3,12 +3,12 @@ import type { LoginPageProps } from "../login/loginTypes";
 
 type SignupProps = {
   onBackToLogin: () => void;
+  onFeedback: LoginPageProps["onFeedback"];
   onSignupSuccess: LoginPageProps["onLoginSuccess"];
 };
 
-export function Signup({ onBackToLogin, onSignupSuccess }: SignupProps) {
+export function Signup({ onBackToLogin, onFeedback, onSignupSuccess }: SignupProps) {
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -16,7 +16,7 @@ export function Signup({ onBackToLogin, onSignupSuccess }: SignupProps) {
     const fields = new FormData(form);
 
     setSubmitting(true);
-    setError("");
+    onFeedback(null);
 
     try {
       const response = await fetch("/signup", {
@@ -30,13 +30,16 @@ export function Signup({ onBackToLogin, onSignupSuccess }: SignupProps) {
       const result = await response.json();
 
       if (!response.ok) {
-        setError(result.errors?.[0] ?? result.error ?? "Unable to create an account.");
+        onFeedback({
+          text: result.errors?.[0] ?? result.error ?? "Unable to create an account.",
+          variant: "danger",
+        });
         return;
       }
 
       onSignupSuccess(result.username, result.isAdmin);
     } catch {
-      setError("Unable to complete signup. Please try again.");
+      onFeedback({ text: "Unable to complete signup. Please try again.", variant: "danger" });
     } finally {
       setSubmitting(false);
     }
@@ -62,13 +65,6 @@ export function Signup({ onBackToLogin, onSignupSuccess }: SignupProps) {
       <button type="submit" disabled={submitting}>
         {submitting ? "Creating account…" : "Create Account"}
       </button>
-      <span
-        className="d-block text-danger"
-        role="status"
-        aria-atomic="true"
-      >
-        {error}
-      </span>
       <button type="button" className="login-form__secondary" onClick={onBackToLogin} disabled={submitting}>
         Back to login
       </button>
