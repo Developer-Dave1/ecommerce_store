@@ -3,6 +3,7 @@ import {
   Routes,
   Route,
   useLocation,
+  useNavigate,
   useSearchParams,
 } from "react-router";
 
@@ -24,6 +25,7 @@ const CART_LOADING_MESSAGE = "Your saved cart is still loading. Please try again
 
 function App() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedPage = searchParams.get("page") ?? "1";
   const [cartProducts, setCartProducts] = useState<Product[]>([]);
@@ -241,6 +243,7 @@ function App() {
           setCartProducts([]);
           setIsCartLoading(false);
           setFeedback(null);
+          navigate("/", { replace: true });
         }}
       />}>
         <Route
