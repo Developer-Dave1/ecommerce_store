@@ -120,12 +120,15 @@ The server and Vite support Node.js `^20.19.0 || >=22.12.0`. Node.js 22.12 or ne
 ```bash
 git clone https://github.com/Developer-Dave1/ecommerce_store.git
 cd ecommerce_store
-npm ci --prefix server
-npm ci --prefix client
+cd server
+npm ci
+cd ../client
+npm ci
+cd ..
 cp server/.env.example server/.env
 ```
 
-If you already have the repository locally, run the installation commands from its root.
+If you already have the repository locally, start at `cd server` from the repository root.
 
 ### 2. Configure the server
 
