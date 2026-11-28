@@ -143,7 +143,7 @@ psql -v ON_ERROR_STOP=1 -d ecommerce_store -f server/db/schema.sql
 psql -v ON_ERROR_STOP=1 -d ecommerce_store -f server/db/seed.sql
 ```
 
-`schema.sql` creates all application tables, including the PostgreSQL session table and its expiration index. The seed adds nine sample products, including an out-of-stock item; create your account in the next step. Run the schema and seed scripts once on a fresh database.
+`schema.sql` creates all application tables, including the PostgreSQL session table and its expiration index. The seed adds 20 sample products, including an out-of-stock item. Create your account in the next step. On an existing database, rerun just the seed command to add any missing sample products while preserving existing product details and inventory.
 
 The fresh schema already includes `users.is_admin`; the migration in `server/db/migrations/` is for an existing database missing that field.
 
