@@ -1,3 +1,5 @@
+<img src="./client/src/assets/essentials-favicon.png" alt="Essentials shopping bag logo" width="64">
+
 # Essentials — E-commerce Portfolio Project
 
 Essentials is a full-stack e-commerce application built with React, TypeScript, Node.js, Express, and PostgreSQL. It combines a product storefront with session-based authentication, customer reviews, and role-protected product editing.
