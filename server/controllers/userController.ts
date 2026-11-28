@@ -61,7 +61,11 @@ export async function createUser(
 
     const newUser = await UserServices.createUser(client, username, password);
     await establishSession(req, newUser);
-    return res.status(201).json({ message: 'Account created successfully.' });
+    return res.status(201).json({
+      message: 'Account created successfully.',
+      username: newUser.username,
+      isAdmin: newUser.is_admin,
+    });
   } catch (error) {
     console.error(`Error creating a new user: ${describeError(error)}`);
     return res.status(500).json({ error: 'Failed to create user.' });

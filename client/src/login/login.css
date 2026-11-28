@@ -71,6 +71,17 @@
   background: #00558a;
 }
 
+.login-form .login-form__secondary {
+  margin-top: 0.75rem;
+  border: 1px solid #aab9c8;
+  background: #fff;
+  color: #075695;
+}
+
+.login-form .login-form__secondary:hover {
+  background: #edf5fd;
+}
+
 .login-form__error {
   padding: 0.75rem;
   border: 1px solid #efbdc3;

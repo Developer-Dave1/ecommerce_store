@@ -183,7 +183,7 @@ cd client
 npm run dev
 ```
 
-Open the URL printed by Vite, usually `http://localhost:5173`, and log in. Keep both servers running. Vite proxies `/login`, `/logout`, `/products`, `/admin`, and `/images` to `http://localhost:3000`. Signup is called directly on the backend because `/signup` is not included in the proxy configuration.
+Open the URL printed by Vite, usually `http://localhost:5173`, and log in or choose **Sign up** to create an account and open the product catalog. Keep both servers running. Vite proxies `/login`, `/signup`, `/logout`, `/products`, `/admin`, and `/images` to `http://localhost:3000`.
 
 If you change the backend port, update the proxy targets in `client/vite.config.js` as well.
 

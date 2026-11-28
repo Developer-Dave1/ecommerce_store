@@ -1,5 +1,6 @@
 import { Outlet, useNavigate, useLocation } from "react-router";
 import type { LayoutProps, TitleImageProps, NavBarProps, MessageBarText } from "./layoutTypes";
+import { LogoutButton } from "../buttons/Buttons";
 import "./layout.css";
 import essentialsLogo from "../assets/essentials-favicon.png";
 
@@ -79,9 +80,7 @@ const NavBar = ({
               My Cart 
             </button>
             <li className="d-flex align-items-center gap-4">
-              <button type="button" className="btn btn-danger" onClick={onLogoutClick}>
-                {logoutLabel}
-              </button>
+              <LogoutButton label={logoutLabel} onClick={onLogoutClick} />
               {isAdmin && (
                 <span className="badge rounded-pill text-bg-warning px-3 py-2">Admin</span>
               )}

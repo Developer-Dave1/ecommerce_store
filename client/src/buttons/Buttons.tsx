@@ -36,4 +36,12 @@ const AddToCartButton = ({onClick, disabled}: BasicButtonProps) => {
   );
 };
 
-export { BackButton, ShowAllProducts, AddToCartButton}
+const LogoutButton = ({ label, onClick }: Pick<BasicButtonProps, "onClick"> & { label: string }) => {
+  return (
+    <button type="button" className="btn btn-danger" onClick={onClick}>
+      {label}
+    </button>
+  );
+};
+
+export { BackButton, ShowAllProducts, AddToCartButton, LogoutButton };
