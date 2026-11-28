@@ -70,7 +70,9 @@ const NavBar = (props: NavBarProps) => {
             </button>
             {props.cart && (
               <button type="button" className="btn btn-primary position-relative" onClick={props.cart.onClick}>
-                <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{props.cart.count}</span>
+                {props.isAuthenticated && (
+                  <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{props.cart.count}</span>
+                )}
                 My Cart
               </button>
             )}
