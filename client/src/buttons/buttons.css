@@ -7,3 +7,10 @@
   --bs-btn-active-border-color: #044b73;
   --bs-btn-focus-shadow-rgb: 7, 106, 168;
 }
+
+.btn-out-of-stock {
+  --bs-btn-disabled-color: #842029;
+  --bs-btn-disabled-bg: #fbeaec;
+  --bs-btn-disabled-border-color: #efc5cb;
+  --bs-btn-disabled-opacity: 1;
+}

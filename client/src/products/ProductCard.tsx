@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { AddToCartButton } from "../buttons/Buttons";
 import type { ProductCardProps } from "./productTypes";
 import "./products.css";
 
@@ -34,14 +35,11 @@ const ProductCard = ({
           Product Details
         </Link>
 
-        <button
-          type="button"
-          className="btn btn-dark"
+        <AddToCartButton
+          variant="dark"
           onClick={onAddToCartClick}
           disabled={disabled}
-        >
-          Add to cart
-        </button>
+        />
         </div>
       </div>
     </div>

@@ -24,14 +24,19 @@ const ShowAllProducts = () => {
   )
 }
 
-const AddToCartButton = ({onClick, disabled}: BasicButtonProps) => {
+const AddToCartButton = ({
+  onClick,
+  disabled,
+  variant = "success",
+}: BasicButtonProps & { variant?: "success" | "dark" }) => {
   return (
     <button
       type="button"
-      className="btn btn-success"
+      className={disabled ? "btn btn-out-of-stock" : `btn btn-${variant}`}
       disabled={disabled}
-      onClick={onClick}>
-      Add To Cart
+      onClick={onClick}
+    >
+      {disabled ? "Out of Stock" : "Add to Cart"}
     </button>
   );
 };
