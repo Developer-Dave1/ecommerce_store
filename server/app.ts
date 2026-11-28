@@ -1,17 +1,16 @@
-const express = require('express');
+import express from 'express';
+import session from 'express-session';
+import connectPgSimple from 'connect-pg-simple';
+import client from './lib/client';
+import config from './lib/config';
+import adminRoutes from './routes/adminRoutes';
+import cartRoutes from './routes/cartRoutes';
+import productRoutes from './routes/productsRoutes';
+import userRoutes from './routes/userRoutes';
+
 const app = express();
-const session = require('express-session');
-const pgSession = require('connect-pg-simple')(session);
-const config = require("./lib/config");
-const client = require('./lib/client');
-
-const PORT = config.PORT;
-const HOST = config.HOST;
-
-const cartRoutes = require('./routes/cartRoutes');
-const userRoutes = require('./routes/userRoutes');
-const productRoutes = require('./routes/productsRoutes');
-const adminRoutes = require('./routes/adminRoutes');
+const PgSession = connectPgSimple(session);
+const { PORT, HOST } = config;
 
 const isProduction = config.NODE_ENV === "production";
 
@@ -19,7 +18,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static('public'));
 app.use(session({
-  store: new pgSession({
+  store: new PgSession({
     pool: client,
     tableName: 'session'
   }),
@@ -27,7 +26,7 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   cookie: {
-    maxAge: 1000 * 60 * 60, 
+    maxAge: 1000 * 60 * 60,
     secure: isProduction,
     httpOnly: true,
     sameSite: 'lax'

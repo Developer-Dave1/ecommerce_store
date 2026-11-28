@@ -1,72 +1,61 @@
 jest.setTimeout(20000);
 
-const { Client } = require('pg');
-const ProductController = require('../controllers/productsController');
-const ProductModels = require('../models/productModels');
+const { createTestClient } = require('./testDatabase');
 
-let client;
-let req;
+jest.mock('../dist/server/lib/client', () => ({
+  query: (...args) => mockClient.query(...args),
+}));
+
+const pool = require('../dist/server/lib/client');
+const ProductController = require('../dist/server/controllers/productsController');
+const ProductModels = require('../dist/server/models/productModels');
+
+let mockClient;
 let res;
 
 beforeAll(async () => {
-  client = new Client({
-    database: 'ecommerce_store',
-  });
-  await client.connect();
+  mockClient = createTestClient();
+  await mockClient.connect();
 });
 
 afterAll(async () => {
-  await client.end();
+  await mockClient.end();
 });
 
 beforeEach(async () => {
-  await client.query(`TRUNCATE TABLE products RESTART IDENTITY CASCADE;`);
+  await mockClient.query('TRUNCATE TABLE products RESTART IDENTITY CASCADE');
+  res = {
+    status: jest.fn().mockReturnThis(),
+    json: jest.fn().mockReturnThis(),
+  };
 });
 
-describe('ProductControll', () => {
-  beforeEach(() => {
-    req = {};
-    res = {
-      render: jest.fn(),
-      status: jest.fn().mockReturnThis(),
-      send: jest.fn()
-    };
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe('Product Controller', () => {
+  test('returns the products as JSON', async () => {
+    const first = await ProductModels.addProduct(mockClient, 'Test Product', 19.99, 10, 'clothing', 'Test description');
+    const second = await ProductModels.addProduct(mockClient, 'Another Product', 29.99, 5, 'clothing', 'Another description');
+
+    await ProductController.viewProducts({}, res);
+
+    expect(res.json).toHaveBeenCalledWith([second, first]);
   });
 
-  test('should render products view with products', async () => {
-    await ProductModels.addProduct(client, 'Test Product', 19.99, 10);
-    await ProductModels.addProduct(client, 'Another Product', 29.99, 5);
+  test('returns an empty product list as JSON', async () => {
+    await ProductController.viewProducts({}, res);
 
-    await ProductController.viewProducts(req, res);
-
-    expect(res.render).toHaveBeenCalledWith('products', expect.objectContaining({
-      products: expect.any(Array)
-    }));
-
-    const productsPassed = res.render.mock.calls[0][1].products;
-    expect(productsPassed.length).toBe(2);
+    expect(res.json).toHaveBeenCalledWith([]);
   });
 
-  test('should render products view with empty list', async () => {
-    await ProductController.viewProducts(req, res);
+  test('returns a 500 response when the database query fails', async () => {
+    jest.spyOn(pool, 'query').mockRejectedValueOnce(new Error('Forced query error'));
 
-    expect(res.render).toHaveBeenCalledWith('products', { products: [] });
-  });
-
-  test('should handle error and send 500', async () => {
-    const originalFn = ProductController.viewProducts;
-    ProductController.viewProducts = async (req, res) => {
-      throw new Error("Forced error");
-    };
-
-    try {
-      await ProductController.viewProducts(req, res);
-    } catch (_) {
-
-    }
-    ProductController.viewProducts = originalFn;
+    await ProductController.viewProducts({}, res);
 
     expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.send).toHaveBeenCalledWith('Error loading products');
+    expect(res.json).toHaveBeenCalledWith({ error: 'Error loading products.' });
   });
 });

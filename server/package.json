@@ -5,17 +5,11 @@
   "directories": {
     "lib": "lib"
   },
-  "imports": {
-    "#db-client": {
-      "types": "./lib/client.d.ts",
-      "default": "./lib/client.js"
-    }
-  },
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "prestart": "npm run build",
-    "start": "node app.js",
+    "start": "node dist/server/app.js",
     "browsersync": "browser-sync start --proxy 'localhost:3000' --files 'public/**/*.*' --no-notify --port 3000"
   },
   "author": "",
@@ -23,6 +17,7 @@
   "description": "",
   "dependencies": {
     "@types/bcrypt": "6.0.0",
+    "@types/connect-pg-simple": "7.0.3",
     "@types/express": "5.0.6",
     "@types/express-session": "1.18.2",
     "@types/pg": "8.16.0",

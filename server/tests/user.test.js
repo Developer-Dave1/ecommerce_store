@@ -1,45 +1,32 @@
-const { Client } = require('pg');
-const User = require('../lib/user.js');
-const Product = require('../lib/products.js');
-
+const { createTestClient } = require('./testDatabase');
+const UserModels = require('../dist/server/models/userModels');
 
 let client;
 
 beforeAll(async () => {
-  client = new Client({
-    database: 'ecommerce_store',
-  });
+  client = createTestClient();
   await client.connect();
 });
-
 
 afterAll(async () => {
   await client.end();
 });
 
-test('add user to database', async () => {
-  // Clear database and start from scratch
-  await client.query('TRUNCATE products, cart, users RESTART IDENTITY CASCADE');
-
-  // Add user
-  const user = await User.addUser(client, 'steve', 'stevespassword');
-
- // Check to see if user is in db
- let res = await client.query('SELECT * FROM users WHERE id = 1');
- console.log(res);
-  expect(res.rows[0].id).toBe(1);
+beforeEach(async () => {
+  await client.query('TRUNCATE users RESTART IDENTITY CASCADE');
 });
 
+test('add user to database', async () => {
+  const user = await UserModels.createUser(client, 'steve', 'test-password-hash');
 
-test('delete user from database', async () => {
-  // Clear database
-  await client.query('TRUNCATE products, cart, users RESTART IDENTITY CASCADE');
+  const result = await client.query('SELECT id, username FROM users WHERE id = $1', [user.id]);
+  expect(result.rows).toEqual([{ id: user.id, username: 'steve' }]);
+});
 
-  // Add a user 
-  await User.addUser(client, 'username', 'password');
+test('user lookup returns no row after deletion from the database', async () => {
+  const user = await UserModels.createUser(client, 'username', 'test-password-hash');
 
-  // Delete the user
-  await User.deleteUser(client, 'username');
-  const res = await client.query('SELECT * FROM users WHERE username = $1', ['username']);
-  expect(res.rows.length).toBe(0);
+  const deleted = await client.query('DELETE FROM users WHERE id = $1', [user.id]);
+  expect(deleted.rowCount).toBe(1);
+  expect(await UserModels.findUserByUsername(client, user.username)).toBeUndefined();
 });

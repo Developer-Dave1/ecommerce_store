@@ -11,17 +11,26 @@
     ]
   },
   "files": [
+    "app.ts",
     "controllers/cartController.ts",
     "controllers/productsController.ts",
     "controllers/reviewsControllers.ts",
     "controllers/userController.ts",
     "types/sessionTypes.d.ts",
+    "lib/client.ts",
+    "lib/config.ts",
+    "middleware/middleware.ts",
+    "routes/adminRoutes.ts",
+    "routes/cartRoutes.ts",
+    "routes/productsRoutes.ts",
+    "routes/userRoutes.ts",
     "models/cartModels.ts",
     "models/productModels.ts",
     "models/reviewsModels.ts",
     "models/userModels.ts",
     "services/cartServices.ts",
     "services/productsServices.ts",
-    "services/userServices.ts"
+    "services/userServices.ts",
+    "validators/validators.ts"
   ]
 }

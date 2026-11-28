@@ -15,7 +15,9 @@ export async function createProduct(
   client: QueryClient,
   product_name: Product['product_name'],
   price: ProductUpdate['price'],
-  quantity: Product['quantity']
+  quantity: Product['quantity'],
+  productType: Product['product_type'],
+  description: Product['description']
 ): Promise<ProductRow> {
   validNameLength(product_name);
 
@@ -28,7 +30,7 @@ export async function createProduct(
     throw new Error(`Price and quantity values must be greater than 0.`);
   }
 
-  return await ProductModel.addProduct(client, product_name, price, quantity);
+  return await ProductModel.addProduct(client, product_name, price, quantity, productType, description);
 }
 
 export async function deleteProduct(

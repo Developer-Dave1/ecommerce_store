@@ -1,5 +1,5 @@
 {
-  "watch": ["routes", "controllers", "services", "models", "middleware", "validators", "lib", "types", "../sharedTypes", "app.js", "tsconfig.json"],
+  "watch": ["routes", "controllers", "services", "models", "middleware", "validators", "lib", "types", "../sharedTypes", "app.ts", "tsconfig.json"],
   "ext": "js,ts,json",
   "exec": "npm start"
 }

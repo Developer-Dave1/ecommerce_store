@@ -1,7 +1,10 @@
-const path = require('path');
-const { randomBytes } = require('crypto');
+import { randomBytes } from 'node:crypto';
+import { join } from 'node:path';
+import { config as loadEnv } from 'dotenv';
+import type { PoolConfig } from 'pg';
 
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+
+loadEnv({ path: join(__dirname, '../../..', '.env') });
 
 const nodeEnv = process.env.NODE_ENV || 'development';
 
@@ -9,7 +12,7 @@ if (nodeEnv === 'production' && !process.env.SECRET) {
   throw new Error('Set SECRET before starting the server in production.');
 }
 
-module.exports = {
+const config = {
   PORT: process.env.PORT || 3000,
   HOST: process.env.HOST || 'localhost',
   // A temporary development secret signs users out after a server restart.
@@ -24,5 +27,7 @@ module.exports = {
     password: process.env.PGPASSWORD || undefined,
     ssl: false,
     connectionTimeoutMillis: 5000,
-  },
+  } satisfies PoolConfig,
 };
+
+export = config;

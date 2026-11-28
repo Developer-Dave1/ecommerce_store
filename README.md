@@ -193,14 +193,22 @@ If you change the backend port, update the proxy targets in `client/vite.config.
 | `server/` | `npm start` | Start Express |
 | `server/` | `npx --no-install jest --runInBand` | Run the existing backend tests sequentially |
 
-Jest tests cover product, user, and cart database operations, service behavior, and selected controller behavior. All explicit database connections in the tests target **`ecommerce_store`**. Several suites truncate tables with `CASCADE`, so running them against your application database deletes application data. Use a disposable PostgreSQL instance with a database named `ecommerce_store`, initialized using `server/db/schema.sql`, when running these tests. Changing `PGDATABASE` in `.env` does not redirect hardcoded test connections. Run suites sequentially because they share database tables.
+Jest integration tests use the dedicated **`ecommerce_store_test`** database. Several suites truncate tables with `CASCADE` and insert fresh fixtures before each test. The test connection uses the standard PostgreSQL connection environment variables for host, port, and credentials, with the database name fixed. Run suites sequentially because they share database tables.
 
-From `server/`, with the disposable database configured:
+From `server/`, create and initialize the database once:
 
 ```bash
+createdb ecommerce_store_test
+psql -X -1 -v ON_ERROR_STOP=1 -d ecommerce_store_test -f db/schema.sql
+```
+
+Build the backend before running Jest:
+
+```bash
+npm run build
 npx --no-install jest --runInBand
 ```
 
-**Current test limitations:** three older suites reference removed helper modules. Some legacy controller tests still expect server-rendered views rather than JSON responses, and product test helpers omit fields required by the current schema. Those view assertions predate the current React storefront and need updating; a passing suite and coverage percentage have not been verified. No frontend or end-to-end test suite is configured.
+No frontend or end-to-end test suite is configured.
 
 The client build does not run TypeScript type checking, and the current ESLint configuration targets JavaScript/JSX files rather than TypeScript/TSX files.

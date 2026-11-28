@@ -1,4 +1,4 @@
-import client from '#db-client';
+import client from '../lib/client';
 import type { Request, Response } from 'express';
 import * as CartServices from '../services/cartServices';
 import type { Product } from '../../sharedTypes/productTypes';

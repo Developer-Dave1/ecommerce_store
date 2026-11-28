@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react";
 import type { LoginPageProps } from "./loginTypes";
 import { TitleImage } from "../layout/Layout";
 import "./login.css";
-import { isAdmin } from "../../../server/middleware/middleware";
 
 const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
   const [username, setUsername] = useState("");

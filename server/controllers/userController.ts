@@ -1,4 +1,4 @@
-import client from '#db-client';
+import client from '../lib/client';
 import { compare } from 'bcrypt';
 import type { Request, Response } from 'express';
 import * as UserServices from '../services/userServices';

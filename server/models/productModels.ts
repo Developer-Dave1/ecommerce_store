@@ -31,11 +31,14 @@ export async function addProduct(
   client: QueryClient,
   productName: Product['product_name'],
   price: ProductUpdate['price'],
-  quantity: Product['quantity']
+  quantity: Product['quantity'],
+  productType: Product['product_type'],
+  description: Product['description']
 ): Promise<ProductRow> {
   try {
-    const query = 'INSERT INTO products (product_name, price, quantity) VALUES ($1, $2, $3) RETURNING *';
-    const params = [productName, price, quantity];
+    const query = `INSERT INTO products (product_name, price, quantity, product_type, description)
+      VALUES ($1, $2, $3, $4, $5) RETURNING *`;
+    const params = [productName, price, quantity, productType, description];
     const result = await client.query<ProductRow>(query, params);
     console.log(`${productName} has been added into the system.`);
     return result.rows[0];

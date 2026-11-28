@@ -7,7 +7,7 @@ Reviewed against the local source on October 5, 2026.
 This documents the implemented backend, not a proposed React API. The server currently renders Pug HTML pages and processes form submissions. There is no `/api` prefix and no JSON response contract.
 
 - Default local base URL: `http://localhost:3000` (override with `PORT`).
-- Send POST fields as `application/x-www-form-urlencoded`. `app.js` does not currently install `express.json()`.
+- The app accepts POST bodies as `application/json` or `application/x-www-form-urlencoded`.
 - Successful page renders normally return `200`. Redirects use `302` unless stated otherwise.
 - Error responses are text messages or Express error pages, not structured JSON.
 - Unknown routes return a `404` HTML page.
@@ -192,6 +192,6 @@ No checkout, payment, orders, account-profile, or cart-quantity-update HTTP endp
 
 ## Source and verification
 
-Derived from `app.js`, `routes/*.js`, `controllers/*.js`, `middleware/middleware.js`, `validators/validators.js`, the cart service, review model, and `db/schema.sql`. Paths in this section are relative to `server/`.
+Derived from `app.ts`, `routes/*.ts`, `controllers/*.ts`, `middleware/middleware.ts`, `validators/validators.ts`, the cart service, review model, and `db/schema.sql`. Paths in this section are relative to `server/`.
 
 This is a source-based reference. Endpoint requests were not executed for this documentation task, and no application behaviour or database data was changed.
