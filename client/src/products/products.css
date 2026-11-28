@@ -1,11 +1,75 @@
+.container:has(> .product-card) {
+  gap: 1rem !important;
+  background: linear-gradient(90deg, rgb(0 191 165 / 5%), rgb(0 102 255 / 5%)), #fff;
+  border-radius: 0.75rem;
+}
+
 .product-card {
   width: 18rem;
   max-width: 100%;
+  --bs-secondary-bg-rgb: 255, 255, 255;
+  --bs-card-border-color: #dbe3eb;
+  --bs-card-border-radius: 0.625rem;
+  box-shadow: 0 2px 6px rgb(23 45 68 / 7%);
+  overflow: hidden;
+}
+
+.product-card .card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.875rem;
+}
+
+.product-card .card-title {
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.product-card .card-text {
+  margin: 0;
+}
+
+.product-card .card-text:empty {
+  display: none;
+}
+
+.product-card .card-body > .d-flex {
+  margin-top: auto;
+}
+
+.product-card .btn {
+  --bs-btn-font-size: 0.875rem;
+  --bs-btn-padding-x: 0.625rem;
+}
+
+.product-card .btn.btn-primary {
+  --bs-btn-font-weight: 700;
+  --bs-btn-color: #075695;
+  --bs-btn-bg: #edf5fd;
+  --bs-btn-border-color: #edf5fd;
+  --bs-btn-hover-color: #064779;
+  --bs-btn-hover-bg: #deedf9;
+  --bs-btn-hover-border-color: #deedf9;
+  --bs-btn-active-color: #064779;
+  --bs-btn-active-bg: #d0e5f6;
+  --bs-btn-active-border-color: #d0e5f6;
+}
+
+.product-card .btn-dark {
+  --bs-btn-bg: #076aa8;
+  --bs-btn-border-color: #076aa8;
+  --bs-btn-hover-bg: #055987;
+  --bs-btn-hover-border-color: #055987;
+  --bs-btn-active-bg: #044b73;
+  --bs-btn-active-border-color: #044b73;
 }
 
 .product-card-image {
   width: 100%;
-  height: 240px;
+  height: auto;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   object-position: center;
   background-color: #fff;
@@ -91,4 +155,41 @@
   font-size: 1.2rem;
   line-height: 1.7;
   overflow-wrap: anywhere;
+}
+.catalog-heading {
+  color: #076aa8;
+  padding-top: 0.875rem;
+  text-align: center;
+}
+
+.catalog-heading::after {
+  content: "";
+  display: block;
+  width: 75%;
+  margin: 0.75rem auto 0;
+  border-bottom: 1px solid #dbe3eb;
+}
+
+.catalog-heading h1 {
+  display: inline-block;
+  margin: 0;
+  font-size: clamp(0.75rem, 3.6vw, 1.875rem);
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  .catalog-heading {
+    padding-inline: 0.75rem !important;
+  }
+}
+
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .catalog-heading h1 {
+      background: linear-gradient(90deg, #007c74, #076aa8 55%, #0054be);
+      background-clip: text;
+      color: transparent;
+    }
+  }
 }

@@ -1,1 +1,9 @@
-/* Custom button styles go here. Current button styling comes from Bootstrap. */
+.btn.btn-primary {
+  --bs-btn-bg: #076aa8;
+  --bs-btn-border-color: #076aa8;
+  --bs-btn-hover-bg: #055987;
+  --bs-btn-hover-border-color: #055987;
+  --bs-btn-active-bg: #044b73;
+  --bs-btn-active-border-color: #044b73;
+  --bs-btn-focus-shadow-rgb: 7, 106, 168;
+}

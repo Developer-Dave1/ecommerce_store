@@ -30,15 +30,10 @@ const mockTitleObject: TitleImageProps = {
 const TitleImage = (_props: TitleImageProps) => {
   return (
     <>
-      <header className="store-hero" aria-labelledby="store-headline">
+      <header className="store-hero" aria-labelledby="store-brand">
         <div className="container store-hero__inner">
           <div className="store-hero__copy">
-            <p className="store-hero__brand">essentials</p>
-            <h1 id="store-headline" className="store-hero__headline">
-              Everything you need.<br />
-              Built to code.<br />
-              <span>Built for you.</span>
-            </h1>
+            <p id="store-brand" className="store-hero__brand">essentials</p>
           </div>
           <div className="store-hero__artwork">
             <img src={essentialsLogo} alt="Essentials logo" />
@@ -128,10 +123,10 @@ function LayoutComponents({ showMessage, cartCount, onLogoutSuccess, isAdmin }: 
       />
 
 
-      <div className="container my-4 d-flex justify-content-center text-center" role="status" aria-live="polite">
-        <div style={{ visibility: showMessage && location.pathname !== "/cart" ? "visible" : "hidden" }}>
+      <div className="container store-status d-flex justify-content-center text-center" role="status" aria-live="polite">
+        {showMessage && location.pathname !== "/cart" && (
           <MessageBar message="Added to cart!" />
-        </div>
+        )}
       </div>
 
       <Outlet />
