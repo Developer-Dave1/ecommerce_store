@@ -42,7 +42,7 @@ Controllers → services / models → PostgreSQL
     +-- express-session → connect-pg-simple → session table
 ```
 
-The client manages navigation and UI state. Express handles authentication, authorization, validation, and data access through the `pg` connection pool. Backend code is JavaScript; the client uses TypeScript components and type definitions. Controllers use a mixture of services, models, and direct SQL queries.
+The client manages navigation and UI state. Express handles authentication, authorization, validation, and data access through the `pg` connection pool. Both the client and backend use TypeScript, with shared product, review, and login types in `sharedTypes/`. Controllers use a mixture of services, models, and direct SQL queries.
 
 The database contains `users`, `products`, `cart`, and `reviews`, plus the session store's `session` table. Cart rows belong to a user and product; reviews associate users with products.
 
@@ -55,6 +55,7 @@ client/
     reviews/        Review display and submission
     layout/         Shared navigation, header, and footer
 server/
+  app.ts            Express entry point
   routes/           HTTP route definitions
   controllers/      Request handlers
   services/         Application logic
@@ -63,8 +64,10 @@ server/
   validators/       Input validation rules
   db/               Schema, sample products, and migrations
   lib/              Environment configuration and database pool
-  tests/            Jest tests
+  tests/            JavaScript Jest tests
+  types/            Backend request, database row, and session types
   public/           Product images
+sharedTypes/        Types used by both the frontend and backend
 ```
 
 ## Technologies
@@ -73,7 +76,7 @@ server/
 | --- | --- |
 | Frontend | React, TypeScript components, React Router, Vite |
 | Styling | Bootstrap, custom CSS |
-| Backend | Node.js, Express, JavaScript (CommonJS) |
+| Backend | Node.js, Express, TypeScript compiled to CommonJS |
 | Database | PostgreSQL, `pg` |
 | Authentication | bcrypt, express-session, connect-pg-simple |
 | Validation | express-validator, client-side form checks |
@@ -101,7 +104,7 @@ If you already have the repository locally, run the installation commands from i
 
 ### 2. Configure the server
 
-Edit `server/.env` for your PostgreSQL connection. The application database is named `ecommerce_store`, also targeted by the existing database tests:
+Edit `server/.env` for your PostgreSQL connection. The application defaults to `ecommerce_store`, and Jest integration tests use the separate `ecommerce_store_test` database.
 
 ```dotenv
 NODE_ENV=development
@@ -118,7 +121,7 @@ PGDATABASE=ecommerce_store
 
 Without `PGUSER` or `PGPASSWORD`, the driver uses local connection defaults. Without `SECRET`, development uses a temporary random secret and existing sessions become invalid after a server restart. A secret is required when `NODE_ENV=production`.
 
-The application and example file default to `ecommerce_store`; the database tests also target this name. The commands below use PostgreSQL CLI connection defaults; supply `-h localhost -U your_postgres_role` if your local authentication requires them. `psql` does not automatically read `server/.env`.
+The commands below use PostgreSQL CLI connection defaults. Supply `-h localhost -U your_postgres_role` if your local authentication requires them. `psql` does not automatically read `server/.env`.
 
 ### 3. Create the database and load sample products
 
@@ -153,7 +156,7 @@ cd server
 npm start
 ```
 
-The backend listens on port `3000` by default. In another terminal, create a local demo account directly through the API:
+`npm start` compiles the backend and runs the generated entry point at `server/dist/server/app.js`. The backend listens on port `3000` by default. In another terminal, create a local demo account directly through the API:
 
 ```bash
 curl -i http://localhost:3000/signup \
@@ -190,7 +193,9 @@ If you change the backend port, update the proxy targets in `client/vite.config.
 | `client/` | `npm run build` | Bundle the client for production |
 | `client/` | `npm run preview` | Preview the client bundle locally |
 | `client/` | `npm run lint` | Run the existing ESLint configuration |
-| `server/` | `npm start` | Start Express |
+| `server/` | `npm start` | Build the backend and start Express |
+| `server/` | `npm run build` | Compile the backend to JavaScript |
+| `server/` | `npm run typecheck` | Check backend types without writing build output |
 | `server/` | `npx --no-install jest --runInBand` | Run the existing backend tests sequentially |
 
 Jest integration tests use the dedicated **`ecommerce_store_test`** database. Several suites truncate tables with `CASCADE` and insert fresh fixtures before each test. The test connection uses the standard PostgreSQL connection environment variables for host, port, and credentials, with the database name fixed. Run suites sequentially because they share database tables.
@@ -202,7 +207,7 @@ createdb ecommerce_store_test
 psql -X -1 -v ON_ERROR_STOP=1 -d ecommerce_store_test -f db/schema.sql
 ```
 
-Build the backend before running Jest:
+The Jest suites are written in JavaScript and import the compiled backend. Build the backend before running them:
 
 ```bash
 npm run build
