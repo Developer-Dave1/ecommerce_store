@@ -19,6 +19,7 @@ describe('Cart Controller', () => {
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
+      set: jest.fn().mockReturnThis(),
     };
 
     CartServices.allCartItems.mockReset();

@@ -81,34 +81,15 @@ Success renders the updated `singleProduct` page (`200`), rather than redirectin
 
 ## Cart
 
-All cart routes require login. The controller currently falls back to user ID `1` if the session lacks `user_id`; clients should never rely on this fallback.
+All cart routes require a signed-in session. The Vite development proxy forwards `/api/cart` to `/cart`. The storefront checks `GET /session` on reload to restore the current sign-in. That endpoint returns `username` and `isAdmin`, or `401` for a guest.
 
-### GET `/cart`
+| Method | Path | Input | Success |
+| --- | --- | --- | --- |
+| GET | `/cart` | No request body | `200` JSON with `items` and a two-decimal `total` |
+| POST | `/cart/add` | `product_id` and positive `quantity` | `200` JSON with `message`, `availableQuantity`, and `cartQuantity` |
+| POST | `/cart/remove` | `product_id` | `200` JSON with `message`, `items`, `total`, `availableQuantity`, and `cartQuantity` of zero |
 
-No request fields. Intended response: `cart` HTML with `items` and a `total` formatted to two decimal places. Items include cart row fields plus product name and price.
-
-**Known implementation issue:** the total reducer names its parameter `it2em` but refers to `item`. A non-empty cart therefore enters the error path and returns `500` with `Failed to load all items in cart.` An empty cart avoids that reducer callback.
-
-### POST `/cart/add`
-
-| Field | Required | Meaning |
-| --- | --- | --- |
-| `product_id` | Yes | Existing positive product ID |
-| `quantity` | Yes | Positive quantity to add, no greater than available stock |
-
-Fields are read from the form body, with query parameters accepted as a fallback. Values are parsed using `parseInt`.
-
-Success adds to an existing cart row or creates one, reduces product stock, sets a success flash message, and redirects to `/cart`. Validation and caught service failures also redirect to `/cart`, with error flash messages. A `302` alone does not establish success.
-
-The stock lookup occurs before ID validation and before the controller's try/catch. Missing products or invalid IDs can therefore cause an unhandled controller error and `500`, rather than the intended validation redirect.
-
-### POST `/cart/remove`
-
-Body: `product_id`. Removes the user's entire cart row for that product and restores that row's quantity to stock; it does not subtract just one unit.
-
-Success redirects to `/cart`. If the product exists but is not in the user's cart, the service returns without deleting anything and the controller still redirects with a success message. Caught failures return `500` with `Failed to remove item from cart.`
-
-Cart and stock writes are not wrapped in a transaction. Concurrent requests or a failure between writes can leave them inconsistent.
+Adding reserves the requested stock and increments the user's cart quantity in one database statement. Removing deletes the full cart row and restores its reserved stock in one statement. Removing a product that is already absent from the cart leaves stock unchanged. Invalid inputs or insufficient stock return `400`, and a missing product returns `404`.
 
 ## Product management
 

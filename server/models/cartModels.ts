@@ -1,6 +1,46 @@
 import type { QueryClient } from '../types/dbTypes';
 import type { CartItemRow } from '../types/modelTypes';
 
+export async function reserveForCart(client: QueryClient, userId: number, productId: number, quantity: number) {
+  const result = await client.query<{ availableQuantity: number; cartQuantity: number }>(
+    `WITH reserved AS (
+       UPDATE products SET quantity = quantity - $3
+       WHERE id = $2 AND quantity >= $3
+       RETURNING id, quantity
+     ), added AS (
+       INSERT INTO cart (user_id, product_id, quantity)
+       SELECT $1, id, $3 FROM reserved
+       ON CONFLICT (user_id, product_id)
+       DO UPDATE SET quantity = cart.quantity + EXCLUDED.quantity
+       RETURNING quantity
+     )
+     SELECT reserved.quantity AS "availableQuantity", added.quantity AS "cartQuantity"
+     FROM reserved CROSS JOIN added`,
+    [userId, productId, quantity],
+  );
+  return result.rows[0];
+}
+
+export async function releaseFromCart(client: QueryClient, userId: number, productId: number) {
+  const result = await client.query<{ availableQuantity: number }>(
+    `WITH locked_product AS (
+       SELECT id, quantity FROM products WHERE id = $2 FOR UPDATE
+     ), removed AS (
+       DELETE FROM cart USING locked_product
+       WHERE cart.user_id = $1 AND cart.product_id = locked_product.id
+       RETURNING cart.product_id, cart.quantity
+     ), restored AS (
+       UPDATE products SET quantity = products.quantity + removed.quantity
+       FROM removed WHERE products.id = removed.product_id
+       RETURNING products.quantity
+     )
+     SELECT COALESCE(restored.quantity, locked_product.quantity) AS "availableQuantity"
+     FROM locked_product LEFT JOIN restored ON true`,
+    [userId, productId],
+  );
+  return result.rows[0];
+}
+
 export async function addToCart(
   client: QueryClient,
   user_id: number,

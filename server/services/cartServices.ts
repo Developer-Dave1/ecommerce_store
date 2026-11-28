@@ -3,29 +3,30 @@ import * as CartModels from '../models/cartModels';
 import * as ProductModels from '../models/productModels';
 import type { CartItemRow } from '../types/modelTypes';
 
+export class CartMutationError extends Error {
+  constructor(message: string, readonly status: 400 | 404) {
+    super(message);
+  }
+}
+
 export async function addToCart(
   client: QueryClient,
   user_id: CartItemRow['user_id'],
   product_id: CartItemRow['product_id'],
   quantity: CartItemRow['quantity']
-): Promise<void> {
-  try {
-    const product = await ProductModels.getProductByID(client, product_id);
-    if (!product) {
-      throw new Error(`Product with ID ${product_id} does not exist.`);
-    }
-
-    if (product.quantity < 1) {
-      throw new Error(`Product ${product.product_name} is out of stock.`);
-    }
-
-    await CartModels.addToCart(client, user_id, product_id, quantity);
-    await ProductModels.changeQuantity(client, product_id, product.quantity - quantity);
-  } catch (error) {
-    console.error('There was an error adding item to cart using service module.');
-    console.error(error instanceof Error ? `${error.name} - ${error.message}` : error);
-    throw error;
+) {
+  if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+    throw new CartMutationError('Quantity must be a positive integer.', 400);
   }
+
+  const result = await CartModels.reserveForCart(client, user_id, product_id, quantity);
+  if (result) return result;
+
+  const product = await ProductModels.getProductByID(client, product_id);
+  if (!product) {
+    throw new CartMutationError(`Product with ID ${product_id} does not exist.`, 404);
+  }
+  throw new CartMutationError(`Product ${product.product_name} is out of stock.`, 400);
 }
 
 export async function allCartItems(
@@ -45,36 +46,12 @@ export async function deleteFromCart(
   client: QueryClient,
   user_id: CartItemRow['user_id'],
   product_id: CartItemRow['product_id']
-): Promise<void> {
-  try {
-    const product = await ProductModels.getProductByID(client, product_id);
-    if (!product) {
-      throw new Error(`Product with ID ${product_id} does not exist.`);
-    }
-
-    const currentCartQuantityQuery = await client.query<Pick<CartItemRow, 'quantity'>>(
-      'SELECT quantity FROM cart WHERE user_id = $1 AND product_id = $2',
-      [user_id, product_id]
-    );
-
-    if (currentCartQuantityQuery.rowCount === 0) {
-      console.warn(`No such product in cart for user ${user_id}. Nothing to delete.`);
-      return;
-    }
-
-    const currentCartQuantity = currentCartQuantityQuery.rows[0].quantity;
-
-    await CartModels.deleteFromCart(client, user_id, product_id);
-
-    const updatedProductQuantity = product.quantity + currentCartQuantity;
-    await ProductModels.changeQuantity(client, product_id, updatedProductQuantity);
-
-    console.log(`Deleted product ID ${product_id} from user ${user_id}'s cart and restored stock.`);
-  } catch (error) {
-    console.error(`There was an error deleting the item in your cart.`);
-    console.error(error instanceof Error ? `${error.name} - ${error.message}` : error);
-    throw error;
+) {
+  const result = await CartModels.releaseFromCart(client, user_id, product_id);
+  if (!result) {
+    throw new CartMutationError(`Product with ID ${product_id} does not exist.`, 404);
   }
+  return result;
 }
 
 export async function changeQuantity(

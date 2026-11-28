@@ -49,6 +49,17 @@ describe('Cart Services', () => {
     await expect(CartServices.addToCart(client, 1, product.id, 1)).rejects.toThrow(`Product Out of Stock is out of stock.`);
   });
 
+  test('rejects an add larger than the remaining stock without changing the cart', async () => {
+    const product = await addTestProduct('Limited Stock', 19.99, 2);
+    await CartServices.addToCart(client, 1, product.id, 1);
+
+    await expect(CartServices.addToCart(client, 1, product.id, 2)).rejects.toMatchObject({ status: 400 });
+
+    const items = await CartServices.allCartItems(client, 1);
+    expect(items[0].quantity).toBe(1);
+    expect(await ProductModels.amountInStock(client, product.id)).toBe(1);
+  });
+
   test('deletes product from cart successfully', async () => {
     const product = await addTestProduct('Delete Product', 12.99, 5);
 

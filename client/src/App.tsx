@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Routes,
   Route,
@@ -8,6 +8,7 @@ import {
 
 import type { Product, ProductUpdate } from "./products/productTypes";
 import type { ProductCatalogPage } from "../../sharedTypes/productTypes";
+import type { LoginIdentity } from "../../sharedTypes/userTypes";
 
 import { LoginPage } from "./login/LoginPage";
 import { Layout} from "./layout/Layout";
@@ -15,7 +16,7 @@ import type { Feedback } from "./layout/layoutTypes";
 
 import { ProductPage } from "./products/ProductPage";
 import { CartPage } from "./cart/CartPage";
-import { addToCart, removeCartItemById } from "./cart/cartUtils";
+import { updateCart } from "./cart/cartUtils";
 import { AllProducts } from "./products/AllProducts";
 import { loadStore } from "./appUtilities";
 
@@ -26,7 +27,6 @@ function App() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedPage = searchParams.get("page") ?? "1";
   const [cartProducts, setCartProducts] = useState<Product[]>([]);
-  const [savedCartQuantities, setSavedCartQuantities] = useState<Record<number, number>>({});
   const [isCartLoading, setIsCartLoading] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -35,18 +35,11 @@ function App() {
   const [showLogin, setShowLogin] = useState(false);
   const [username, setUsername] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const sessionVersion = useRef(0);
+  const cartUpdatePending = useRef(false);
   const cartItems = isAuthenticated ? cartProducts : [];
 
-  const withAvailableStock = (product: Product) => ({
-    ...product,
-    quantity: Math.max(0, product.quantity - Math.max(
-      0,
-      cartItems.filter(item => item.id === product.id).length - (savedCartQuantities[product.id] ?? 0),
-    )),
-  });
-  const availableProducts = products.map(withAvailableStock);
-
-  const handleAddToCart = (product: Product) => {
+  async function handleCartChange(action: "add" | "remove", productId: number) {
     if (!isAuthenticated) {
       setFeedback({ text: "Please log in to add items to your cart.", variant: "warning" });
       return;
@@ -57,11 +50,70 @@ function App() {
       return;
     }
 
-    const stockedProduct = products.find(item => item.id === product.id);
-    if (!stockedProduct || product.quantity <= 0) return;
-    addToCart(stockedProduct, stockedProduct.quantity + (savedCartQuantities[product.id] ?? 0), setCartProducts);
-    setFeedback({ text: "Added to cart!", variant: "success" });
-  };
+    if (cartUpdatePending.current) {
+      setFeedback({ text: "Your cart is updating. Please try again in a moment.", variant: "warning" });
+      return;
+    }
+    const product = products.find(item => item.id === productId);
+    if (!product && action === "add") return;
+
+    cartUpdatePending.current = true;
+    const currentSession = sessionVersion.current;
+    try {
+      const result = await updateCart(action, productId);
+      if (currentSession !== sessionVersion.current) return;
+
+      function updateStock(items: Product[]) {
+        return items.map(item => item.id === productId
+          ? { ...item, quantity: result.availableQuantity }
+          : item);
+      }
+
+      setProducts(updateStock);
+      setCartProducts(items => {
+        const otherItems = items.filter(item => item.id !== productId);
+        if (!product) return otherItems;
+        return [...otherItems, ...Array.from({ length: result.cartQuantity }, () => product)];
+      });
+      setFeedback({ text: result.message, variant: "success" });
+    } catch (error) {
+      if (currentSession === sessionVersion.current) {
+        setFeedback({ text: error instanceof Error ? error.message : "Unable to update your cart.", variant: "danger" });
+      }
+    } finally {
+      cartUpdatePending.current = false;
+    }
+  }
+
+  function handleAddToCart(product: Product) {
+    if (product.quantity > 0) handleCartChange("add", product.id);
+  }
+
+  function signIn(username: string, isAdmin: boolean) {
+    sessionVersion.current += 1;
+    setUsername(username);
+    setIsAdmin(isAdmin);
+    setIsCartLoading(true);
+    setIsAuthenticated(true);
+    setShowLogin(false);
+  }
+
+  useEffect(() => {
+    if (showLogin || isAuthenticated || sessionVersion.current !== 0) return;
+
+    async function restoreSession() {
+      try {
+        const response = await fetch("/session");
+        if (!response.ok) return;
+        const identity: LoginIdentity = await response.json();
+        if (sessionVersion.current === 0) signIn(identity.username, identity.isAdmin);
+      } catch (error) {
+        console.error("Error restoring session:", error);
+      }
+    }
+
+    restoreSession();
+  }, [showLogin, isAuthenticated]);
 
   useEffect(() => {
     if (feedback?.variant !== "success") return;
@@ -90,27 +142,29 @@ function App() {
   };
 
   useEffect(() => {
+    const currentSession = sessionVersion.current;
+
     async function getProducts() {
       const response = await fetch('/products');
       if (!response.ok) throw new Error('Unable to load products.');
 
       const catalog: Product[] = await response.json();
-      setProducts(catalog);
+      if (currentSession === sessionVersion.current) setProducts(catalog);
       return catalog;
     }
 
     async function initializeStore() {
       try {
         const cart = await loadStore(getProducts, isAuthenticated);
-        if (!cart) return;
-        setCartProducts(cart.savedProducts);
-        setSavedCartQuantities(cart.savedQuantities);
+        if (!cart || currentSession !== sessionVersion.current) return;
+        setCartProducts(cart);
         setFeedback(current => current?.text === CART_LOADING_MESSAGE ? null : current);
       } catch (error) {
+        if (currentSession !== sessionVersion.current) return;
         console.error("Error loading store:", error);
         setFeedback({ text: "Unable to load the store. Please try again.", variant: "danger" });
       } finally {
-        if (isAuthenticated) setIsCartLoading(false);
+        if (isAuthenticated && currentSession === sessionVersion.current) setIsCartLoading(false);
       }
     }
 
@@ -160,13 +214,7 @@ function App() {
           setFeedback(null);
           setShowLogin(false);
         }}
-        onLoginSuccess={(username, isAdmin) => {
-          setUsername(username);
-          setIsAdmin(isAdmin);
-          setIsCartLoading(true);
-          setIsAuthenticated(true);
-          setShowLogin(false);
-        }}
+        onLoginSuccess={signIn}
       />
     );
   }
@@ -181,15 +229,16 @@ function App() {
         cartCount={cartItems.length}
         pagination={pathname === "/" ? catalogPage ?? undefined : undefined}
         onLoginClick={() => {
+          sessionVersion.current += 1;
           setFeedback(null);
           setShowLogin(true);
         }}
         onLogoutSuccess={() => {
+          sessionVersion.current += 1;
           setIsAuthenticated(false);
           setUsername("");
           setIsAdmin(false);
           setCartProducts([]);
-          setSavedCartQuantities({});
           setIsCartLoading(false);
           setFeedback(null);
         }}
@@ -198,7 +247,9 @@ function App() {
           index
           element={
               <AllProducts
-                products={catalogPage?.products.map(withAvailableStock) ?? []}
+                products={catalogPage?.products.map(product =>
+                  products.find(item => item.id === product.id) ?? product
+                ) ?? []}
                 onAddToCartClick={handleAddToCart}
               />
           }
@@ -211,7 +262,7 @@ function App() {
                 inventoryProducts={products}
                 onUpdateProduct={handleUpdateProduct}
                 onFeedback={setFeedback}
-                products={availableProducts}
+                products={products}
                 username={username}
                 onAddToCartClick={handleAddToCart}
                 isAdmin={isAdmin}
@@ -223,10 +274,7 @@ function App() {
           path="cart"
           element={
             <>
-              <CartPage items={cartItems} isLoading={isCartLoading} onRemoveItem={id => {
-                setCartProducts(current => removeCartItemById(current, id));
-                setSavedCartQuantities(current => ({ ...current, [id]: 0 }));
-              }} />
+              <CartPage items={cartItems} isLoading={isCartLoading} onRemoveItem={id => handleCartChange("remove", id)} />
             </>
           }
         />

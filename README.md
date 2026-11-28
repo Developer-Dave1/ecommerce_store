@@ -4,7 +4,7 @@
 
 Essentials is a full-stack e-commerce application built with React, TypeScript, Node.js, Express, and PostgreSQL. It combines a product storefront with session-based authentication, customer reviews, and role-protected product editing.
 
-**Status:** In development. The React storefront integrates with authentication, product listing, reviews, and admin editing. Persistent cart integration and some product API handlers remain incomplete. Checkout and payments are not implemented.
+**Status:** In development. The React storefront integrates with authentication, product listing, saved carts, reviews, and admin editing. Some product API handlers remain incomplete. Checkout and payments are not implemented.
 
 ## Features
 
@@ -18,7 +18,7 @@ Essentials is a full-stack e-commerce application built with React, TypeScript, 
 - Edit product names, prices, quantities, and descriptions as an administrator, with validation in the client and server.
 - Use a Bootstrap-based interface with responsive layouts and custom CSS.
 
-The storefront loads saved cart items from PostgreSQL after sign-in. Add and delete actions currently update React state only. Those changes are lost on refresh and do not change database inventory.
+The storefront reads and writes the cart in PostgreSQL. Adding an item reserves stock, and deleting the cart row restores all units in that row. Refreshing restores the cart when the session is still active.
 
 ### Backend capabilities
 
@@ -27,7 +27,7 @@ The storefront loads saved cart items from PostgreSQL after sign-in. Add and del
 - PostgreSQL-backed sessions, regenerated on login and account creation.
 - Server-side authorization for admin routes.
 - JSON 404 responses for unknown backend routes.
-- Database-backed cart endpoints. The storefront uses the read endpoint to load saved carts.
+- Database-backed cart endpoints for loading, adding, and removing items.
 - Database constraints for unique usernames, nonnegative stock and prices, and one review per user per product.
 
 ## Architecture
@@ -53,7 +53,7 @@ The database contains `users`, `products`, `cart`, and `reviews`, plus the sessi
 client/
   src/
     products/       Product listing, details, and admin editing
-    cart/           Saved-cart loading and local cart updates
+    cart/           Saved-cart loading and updates
     login/          Login form
     signup/         Account creation form
     pagination/     Catalog page navigation
@@ -174,7 +174,7 @@ npm run dev
 
 Open the URL printed by Vite, usually `http://localhost:5173`. The catalog opens in guest mode. To create a regular account, choose **Login**, then **Sign up**. After signup, the app signs you in and returns you to the catalog.
 
-Keep both servers running. Vite proxies `/login`, `/signup`, `/logout`, `/products`, `/admin`, and `/images` to `http://localhost:3000`. It forwards `/api/cart` to Express as `/cart`.
+Keep both servers running. Vite proxies `/login`, `/signup`, `/session`, `/logout`, `/products`, `/admin`, and `/images` to `http://localhost:3000`. It forwards `/api/cart` to Express as `/cart`.
 
 If you change the backend port, update the proxy targets in `client/vite.config.js` as well.
 
