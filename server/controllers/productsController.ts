@@ -3,7 +3,7 @@ import type { Request, Response } from 'express';
 import * as ProductModels from '../models/productModels';
 import * as ProductServices from '../services/productsServices';
 import * as ReviewsModels from '../models/reviewsModels';
-import type { ProductUpdate } from '../../sharedTypes/productTypes';
+import type { ProductCatalogPage, ProductUpdate } from '../../sharedTypes/productTypes';
 import type { ProductRow } from '../types/modelTypes';
 import type { ProductCategoryParams, ProductIdInput, ProductParams, UnvalidatedProductUpdate } from '../types/controllerTypes';
 
@@ -12,44 +12,39 @@ function describeError(error: unknown): string {
 }
 
 export async function viewProducts(
-  _req: Request,
+  req: Request,
   res: Response
 ): Promise<Response> {
   try {
-    //if (!username) {
-    //  res.status(401).json({ error: "Please log in to view products." });
-    //}
-
-    // Pagination temporarily disabled so the main page shows all products.
-    /*
-    const limit = 3;
-    const rawPage = req.query.page;
-    const page = parseInt(String(rawPage), 10);
-    const hasPageParam = typeof rawPage !== 'undefined';
-
-    const countResult = await client.query<{ count: string }>('SELECT COUNT(*) FROM products;');
-    const totalProducts = parseInt(countResult.rows[0].count);
-    const totalPages = totalProducts === 0 ? 1 : Math.ceil(totalProducts / limit);
-
-    if (hasPageParam && (page > totalPages || page < 1 || Number.isNaN(page))) {
-      return res.status(400).json({ error: "Requested page not available."});
+    const rawPage = req.query?.page;
+    if (rawPage === undefined) {
+      return res.json(await ProductServices.getAllProducts(client));
     }
 
-    const safePage = Number.isNaN(page) ? 1 : page;
-    const offset = (safePage - 1) * limit;
+    const limit = 6;
+    const page = typeof rawPage === 'string' && /^[1-9]\d*$/.test(rawPage) ? Number(rawPage) : NaN;
+    if (!Number.isSafeInteger(page)) {
+      return res.status(400).json({ error: "Requested page not available." });
+    }
+
+    const countResult = await client.query<{ count: string }>('SELECT COUNT(*) FROM products;');
+    const totalProducts = Number(countResult.rows[0].count);
+    const totalPages = Math.max(1, Math.ceil(totalProducts / limit));
+
+    if (page > totalPages) {
+      return res.status(400).json({ error: "Requested page not available." });
+    }
 
     const result = await client.query<ProductRow>(
       'SELECT * FROM products ORDER BY product_name ASC LIMIT $1 OFFSET $2',
-      [limit, offset]
+      [limit, (page - 1) * limit]
     );
-    */
-
-    const result = await client.query<ProductRow>(
-      'SELECT * FROM products ORDER BY product_name ASC'
-    );
-
-    console.log(result);
-    return res.json(result.rows);
+    const catalogPage: ProductCatalogPage = {
+      products: result.rows.map(product => ({ ...product, image_url: product.image_url ?? '' })),
+      currentPage: page,
+      totalPages,
+    };
+    return res.json(catalogPage);
 
   } catch (error) {
     console.error('Error fetching products:', error);

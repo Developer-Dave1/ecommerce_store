@@ -10,7 +10,7 @@ const AllProducts = ({
       <header className="container px-4 catalog-heading">
         <h1>Everything you need. Built to code. Built for you.</h1>
       </header>
-      <div className="container px-4 py-4 d-flex flex-wrap justify-content-center gap-4">
+      <div className="container px-4 py-4 product-grid">
         {products.map((product) => (
           <ProductCard
             key={product.id}

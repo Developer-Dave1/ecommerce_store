@@ -1,6 +1,7 @@
 import { Outlet, useNavigate } from "react-router";
 import type { LayoutProps, TitleImageProps, NavBarProps, Feedback } from "./layoutTypes";
 import { LogoutButton } from "../buttons/Buttons";
+import { Pagination } from "../pagination/Pagination";
 import "./layout.css";
 import essentialsLogo from "../assets/essentials-favicon.png";
 
@@ -95,7 +96,7 @@ const MessageBar = ({ feedback }: { feedback: Feedback | null }) => {
 }
 
 
-function LayoutComponents({ feedback, cartCount, onLoginClick, onLogoutSuccess, isAuthenticated, isAdmin }: LayoutProps) {
+function LayoutComponents({ feedback, cartCount, onLoginClick, onLogoutSuccess, isAuthenticated, isAdmin, pagination }: LayoutProps) {
   const navigate = useNavigate();
 
   return (
@@ -116,6 +117,7 @@ function LayoutComponents({ feedback, cartCount, onLoginClick, onLogoutSuccess, 
       <MessageBar feedback={feedback} />
 
       <Outlet />
+      {pagination && <Pagination {...pagination} />}
 
       <Footer />
     </>

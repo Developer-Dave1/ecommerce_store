@@ -5,6 +5,7 @@ type LayoutProps = {
   onLogoutSuccess: () => void;
   feedback: Feedback | null;
   cartCount: number;
+  pagination?: { currentPage: number; totalPages: number };
 };
 
 interface TitleImageProps {

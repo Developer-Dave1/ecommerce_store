@@ -2,9 +2,12 @@ import { useEffect, useState } from "react";
 import {
   Routes,
   Route,
+  useLocation,
+  useSearchParams,
 } from "react-router";
 
 import type { Product, ProductUpdate } from "./products/productTypes";
+import type { ProductCatalogPage } from "../../sharedTypes/productTypes";
 
 import { LoginPage } from "./login/LoginPage";
 import { Layout} from "./layout/Layout";
@@ -19,24 +22,29 @@ import { loadStore } from "./appUtilities";
 const CART_LOADING_MESSAGE = "Your saved cart is still loading. Please try again in a moment.";
 
 function App() {
+  const { pathname } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedPage = searchParams.get("page") ?? "1";
   const [cartProducts, setCartProducts] = useState<Product[]>([]);
   const [savedCartQuantities, setSavedCartQuantities] = useState<Record<number, number>>({});
   const [isCartLoading, setIsCartLoading] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [catalogPage, setCatalogPage] = useState<ProductCatalogPage | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [username, setUsername] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const cartItems = isAuthenticated ? cartProducts : [];
 
-  const availableProducts = products.map(product => ({
+  const withAvailableStock = (product: Product) => ({
     ...product,
     quantity: Math.max(0, product.quantity - Math.max(
       0,
       cartItems.filter(item => item.id === product.id).length - (savedCartQuantities[product.id] ?? 0),
     )),
-  }));
+  });
+  const availableProducts = products.map(withAvailableStock);
 
   const handleAddToCart = (product: Product) => {
     if (!isAuthenticated) {
@@ -109,6 +117,40 @@ function App() {
     initializeStore();
   }, [isAuthenticated]);
 
+  useEffect(() => {
+    if (pathname !== "/") return;
+
+    let active = true;
+
+    async function getCatalogPage() {
+      try {
+        const query = new URLSearchParams({ page: requestedPage });
+        const response = await fetch(`/products?${query}`);
+        if (!active) return;
+
+        if (response.status === 400 && requestedPage !== "1") {
+          setSearchParams(current => {
+            const params = new URLSearchParams(current);
+            params.delete("page");
+            return params;
+          }, { replace: true });
+          return;
+        }
+        if (!response.ok) throw new Error("Unable to load this product page.");
+
+        const page: ProductCatalogPage = await response.json();
+        if (active) setCatalogPage(page);
+      } catch (error) {
+        if (!active) return;
+        console.error("Error loading product page:", error);
+        setFeedback({ text: "Unable to load this product page. Please try again.", variant: "danger" });
+      }
+    }
+
+    getCatalogPage();
+    return () => { active = false; };
+  }, [pathname, requestedPage, setSearchParams]);
+
   if (showLogin && !isAuthenticated) {
     return (
       <LoginPage
@@ -137,6 +179,7 @@ function App() {
         isAdmin={isAdmin}
         feedback={feedback}
         cartCount={cartItems.length}
+        pagination={pathname === "/" ? catalogPage ?? undefined : undefined}
         onLoginClick={() => {
           setFeedback(null);
           setShowLogin(true);
@@ -155,7 +198,7 @@ function App() {
           index
           element={
               <AllProducts
-                products={availableProducts}
+                products={catalogPage?.products.map(withAvailableStock) ?? []}
                 onAddToCartClick={handleAddToCart}
               />
           }

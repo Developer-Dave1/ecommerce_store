@@ -14,3 +14,9 @@ export type ProductUpdate = {
   quantity: number;
   description: string;
 };
+
+export type ProductCatalogPage = {
+  products: Product[];
+  currentPage: number;
+  totalPages: number;
+};

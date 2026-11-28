@@ -15,7 +15,7 @@ const ProductCard = ({
   return (
     <div className="card bg-body-secondary product-card">
       <img
-        src={image}
+        src={image || undefined}
         className={`card-img-top product-card-image${imageFit === "contain" ? " product-card-image--contain" : ""}`}
         alt={name} 
       />

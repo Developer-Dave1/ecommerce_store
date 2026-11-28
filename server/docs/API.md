@@ -37,22 +37,21 @@ Invalid login credentials return `Invalid username or password.` Existing signup
 
 ## Product browsing
 
-All routes below require login.
+The catalog list is public. The category and single-product routes currently check for a signed-in session.
 
 | Method | Path | Input | Success | Other outcomes |
 | --- | --- | --- | --- | --- |
-| GET | `/products` | Optional query: `page`, default 1 | `allProducts` HTML with products and pagination | Invalid page: `302` to `/products?page=1`; database/render failure: `500` |
+| GET | `/products` | Optional query: `page` | Without `page`: JSON product array. With `page`: JSON with `products`, `currentPage`, and `totalPages` | Invalid page: `400`; database failure: `500` |
 | GET | `/products/category/:product_type` | Path: category string; optional query: `page` | `categoryPages` HTML with matching products | Invalid page: `302` to the category URL with `?page=1`; failure: `500` |
 | GET | `/products/item/:product_id` | Path: product ID | `singleProduct` HTML with product and reviews | Missing product: `404` with `Product not found.`; failure: `500` |
 
-Lists are ordered by `product_name` ascending and contain **three products per page**. There is no configurable page size, search, or sorting endpoint. Category matching uses exact equality against `product_type`. An empty result is treated as one page.
+Paginated lists are ordered by `product_name` ascending. The catalog shows **six products per page**, and category pages use three. There is no configurable page size, search, or sorting endpoint. Category matching uses exact equality against `product_type`. An empty result is treated as one page.
 
-Page numbers and product IDs are parsed with `parseInt`; strict whole-string numeric validation is not implemented. For example, a numeric prefix can be accepted. Malformed product IDs may produce `500` instead of `400`.
+The catalog accepts positive whole page numbers. The category route and product detail route still parse their numeric inputs with `parseInt`.
 
 Template data (not JSON responses):
 
-- Product list: `products`, `currentPage`, `totalPages`, `username`.
-- Category list: the same plus `productType`.
+- Category list: `products`, `currentPage`, `totalPages`, `username`, `productType`.
 - Product detail: `product`, `username`, `reviews`.
 
 Product database fields: `id`, `product_name`, `price`, `quantity`, `image_url`, `product_type`, `description`. These differ from the React mock fields such as `name` and `image`.
