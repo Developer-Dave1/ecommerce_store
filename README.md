@@ -10,23 +10,24 @@ Essentials is a full-stack e-commerce application built with React, TypeScript, 
 
 ### React storefront
 
-- Log in and log out using server-managed sessions.
-- Browse product cards and view product images, prices, descriptions, and availability.
-- Add and remove cart items, with an item-count badge and stock checks against the loaded inventory.
+- Browse the catalog as a guest and view product images, prices, descriptions, and availability.
+- Browse six products at a time with server-side pagination. The page number is stored in the URL so pages can be bookmarked or shared.
+- Create an account from the login screen and go straight to the catalog. Login and logout use server-managed sessions.
+- Sign in to load saved cart items and add or remove items in the storefront, with an item-count badge and stock checks.
 - Read product reviews, submit one review per user per product, and delete your own review.
 - Edit product names, prices, quantities, and descriptions as an administrator, with validation in the client and server.
 - Use a Bootstrap-based interface with responsive layouts and custom CSS.
 
-The storefront cart is held in React state. Adding an item does not reserve or reduce database inventory, and refreshing the page clears the cart.
+The storefront loads saved cart items from PostgreSQL after sign-in. Add and delete actions currently update React state only. Those changes are lost on refresh and do not change database inventory.
 
 ### Backend capabilities
 
-- Account creation through `POST /signup` (no React signup screen yet).
+- Account creation through `POST /signup`.
 - Password hashing with bcrypt and parameterized SQL queries.
 - PostgreSQL-backed sessions, regenerated on login and account creation.
 - Server-side authorization for admin routes.
 - JSON 404 responses for unknown backend routes.
-- Database-backed cart endpoints, not yet connected to the React cart.
+- Database-backed cart endpoints. The storefront uses the read endpoint to load saved carts.
 - Database constraints for unique usernames, nonnegative stock and prices, and one review per user per product.
 
 ## Architecture
@@ -52,10 +53,12 @@ The database contains `users`, `products`, `cart`, and `reviews`, plus the sessi
 client/
   src/
     products/       Product listing, details, and admin editing
-    cart/           In-memory storefront cart
+    cart/           Saved-cart loading and local cart updates
     login/          Login form
+    signup/         Account creation form
+    pagination/     Catalog page navigation
     reviews/        Review display and submission
-    layout/         Shared navigation, header, and footer
+    layout/         Shared navigation, header, MessageBar, and footer
 server/
   app.ts            Express entry point
   routes/           HTTP route definitions
@@ -145,11 +148,11 @@ psql -v ON_ERROR_STOP=1 -d ecommerce_store -f server/db/schema.sql
 psql -v ON_ERROR_STOP=1 -d ecommerce_store -f server/db/seed.sql
 ```
 
-`schema.sql` creates all application tables, including the PostgreSQL session table and its expiration index. The seed adds 20 sample products, including an out-of-stock item. Create your account in the next step. On an existing database, rerun just the seed command to add any missing sample products while preserving existing product details and inventory.
+`schema.sql` creates all application tables, including the PostgreSQL session table and its expiration index. The seed adds 20 sample products, including an out-of-stock item, and two labeled demo reviews per product. On an existing database, rerun just the seed command to add missing sample products and demo reviews while preserving existing prices, descriptions, and inventory.
 
-The fresh schema already includes `users.is_admin`; the migration in `server/db/migrations/` is for an existing database missing that field.
+The fresh schema already includes `users.is_admin`. The migration in `server/db/migrations/` adds it to existing databases that lack the field.
 
-### 4. Start the backend and create an account
+### 4. Start the backend
 
 In one terminal:
 
@@ -158,21 +161,7 @@ cd server
 npm start
 ```
 
-`npm start` compiles the backend and runs the generated entry point at `server/dist/server/app.js`. The backend listens on port `3000` by default. In another terminal, create a local demo account directly through the API:
-
-```bash
-curl -i http://localhost:3000/signup \
-  -H 'Content-Type: application/json' \
-  --data '{"username":"demo","password":"DemoPassword123"}'
-```
-
-Expect a `201` response for a new username. Use these credentials in the React login form. The account is a regular user by default.
-
-To try admin editing, promote this local demo account, then log out and log in again so the session picks up the role:
-
-```bash
-psql -d ecommerce_store -c "UPDATE users SET is_admin = TRUE WHERE username = 'demo';"
-```
+`npm start` compiles the backend and runs the generated entry point at `server/dist/server/app.js`. The backend listens on port `3000` by default.
 
 ### 5. Start the frontend
 
@@ -183,9 +172,25 @@ cd client
 npm run dev
 ```
 
-Open the URL printed by Vite, usually `http://localhost:5173`, and log in or choose **Sign up** to create an account and open the product catalog. Keep both servers running. Vite proxies `/login`, `/signup`, `/logout`, `/products`, `/admin`, and `/images` to `http://localhost:3000`.
+Open the URL printed by Vite, usually `http://localhost:5173`. The catalog opens in guest mode. To create a regular account, choose **Login**, then **Sign up**. After signup, the app signs you in and returns you to the catalog.
+
+Keep both servers running. Vite proxies `/login`, `/signup`, `/logout`, `/products`, `/admin`, and `/images` to `http://localhost:3000`. It forwards `/api/cart` to Express as `/cart`.
 
 If you change the backend port, update the proxy targets in `client/vite.config.js` as well.
+
+## Admin editing demo
+
+1. Create a local account named `demo` through **Login → Sign up**.
+2. From a terminal, promote the local account.
+
+   ```bash
+   psql -d ecommerce_store -c "UPDATE users SET is_admin = TRUE WHERE username = 'demo';"
+   ```
+
+3. Log out and log back in to refresh the session role.
+4. Open a product, choose **Edit product**, change a field, and save. The product details update and the shared MessageBar shows **Product updated successfully.**
+
+Express checks the session’s admin role and validates the update before saving it to PostgreSQL. A regular account cannot save edits through the admin endpoint.
 
 ## Testing and development commands
 
