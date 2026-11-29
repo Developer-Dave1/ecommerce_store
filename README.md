@@ -4,7 +4,9 @@
 
 Essentials is a full-stack e-commerce application built with React, TypeScript, Node.js, Express, and PostgreSQL. It combines a product storefront with session-based authentication, customer reviews, and role-protected product editing.
 
-**Status:** In development. The React storefront integrates with authentication, product listing, saved carts, reviews, and admin editing. Some product API handlers remain incomplete. Checkout and payments are not implemented.
+**Project scope:** Browse the catalog, create an account, save a cart, write reviews, and edit products as an administrator. Checkout and payments are outside the current scope.
+
+[Run Essentials locally](#local-setup) · [Try admin editing](#admin-editing-demo) · [View the storefront API](#storefront-api)
 
 ## Storefront demos
 
@@ -28,27 +30,11 @@ Open the product editor, change a product detail, and save the update.
 
 ## Features
 
-### React storefront
-
-- Browse the catalog as a guest and view product images, prices, descriptions, and availability.
-- Browse six products at a time with server-side pagination. The page number is stored in the URL so pages can be bookmarked or shared.
-- Create an account from the login screen and go straight to the catalog. Login and logout use server-managed sessions.
-- Sign in to load saved cart items and add or remove items in the storefront, with an item-count badge and stock checks.
-- Read product reviews, submit one review per user per product, and delete your own review.
-- Edit product names, prices, quantities, and descriptions as an administrator, with validation in the client and server.
-- Use a Bootstrap-based interface with responsive layouts and custom CSS.
-
-The storefront reads and writes the cart in PostgreSQL. Adding an item reserves stock, and deleting the cart row restores all units in that row. Refreshing restores the cart when the session is still active.
-
-### Backend capabilities
-
-- Account creation through `POST /signup`.
-- Password hashing with bcrypt and parameterized SQL queries.
-- PostgreSQL-backed sessions, regenerated on login and account creation.
-- Server-side authorization for admin routes.
-- JSON 404 responses for unknown backend routes.
-- Database-backed cart endpoints for loading, adding, and removing items.
-- Database constraints for unique usernames, nonnegative stock and prices, and one review per user per product.
+- **Catalog:** Browse as a guest, open product details, and share catalog pages using the page number in the URL.
+- **Accounts:** Sign up and sign in with PostgreSQL-backed sessions and bcrypt-hashed passwords.
+- **Saved cart:** Adding a product reserves stock. Removing a cart row restores all units in that row. Refreshing restores the cart while the session is active.
+- **Reviews:** Read reviews as a guest. Signed-in users can post one review per product and delete their own review.
+- **Admin editing:** Update product names, prices, quantities, and descriptions. Express enforces the admin role and validates updates before saving them.
 
 ## Architecture
 
@@ -67,55 +53,21 @@ Controllers → services / models → PostgreSQL
 
 The client manages navigation and UI state. Express handles authentication, authorization, validation, and data access through the `pg` connection pool. Both the client and backend use TypeScript, with shared product, review, and login types in `sharedTypes/`. Controllers use a mixture of services, models, and direct SQL queries.
 
-The database contains `users`, `products`, `cart`, and `reviews`, plus the session store's `session` table. Cart rows belong to a user and product; reviews associate users with products.
+The PostgreSQL schema defines users, products, carts, reviews, and sessions. The React client uses React Router, Bootstrap, and custom CSS. Jest covers backend code with mocked controller dependencies and PostgreSQL-backed tests.
 
-```text
-client/
-  src/
-    products/       Product listing, details, and admin editing
-    cart/           Saved-cart loading and updates
-    login/          Login form
-    signup/         Account creation form
-    pagination/     Catalog page navigation
-    reviews/        Review display and submission
-    layout/         Shared navigation, header, MessageBar, and footer
-server/
-  app.ts            Express entry point
-  routes/           HTTP route definitions
-  controllers/      Request handlers
-  services/         Application logic
-  models/           Database queries
-  middleware/       Authorization and validation responses
-  validators/       Input validation rules
-  db/               Schema, sample products, and migrations
-  lib/              Environment configuration and database pool
-  tests/            JavaScript Jest tests
-  types/            Backend request, database row, and session types
-  public/           Product images
-sharedTypes/        Types used by both the frontend and backend
-```
-
-## Technologies
-
-| Area | Technologies |
+| Directory | Purpose |
 | --- | --- |
-| Frontend | React, TypeScript components, React Router, Vite |
-| Styling | Bootstrap, custom CSS |
-| Backend | Node.js, Express, TypeScript compiled to CommonJS |
-| Database | PostgreSQL, `pg` |
-| Authentication | bcrypt, express-session, connect-pg-simple |
-| Validation | express-validator, client-side form checks |
-| Testing | Jest, PostgreSQL-backed tests, mocked controller dependencies |
-
-React renders the storefront; Express serves JSON endpoints and static product images. Server-side templates and flash-message middleware are no longer used.
+| `client/src/` | Storefront, account forms, cart, reviews, and admin editor |
+| `server/` | Express routes, controllers, services, models, and validation |
+| `server/db/` | PostgreSQL schema, sample data, and migrations |
+| `server/tests/` | Backend Jest suites |
+| `sharedTypes/` | Types shared by the frontend and backend |
 
 ## Local setup
 
 ### 1. Prerequisites and installation
 
 Use Node.js **22.12 or newer**, npm, and a running PostgreSQL installation with the `psql` and `createdb` commands available. The PostgreSQL role you use must be able to create the development database and its tables.
-
-The server and Vite support Node.js `^20.19.0 || >=22.12.0`. Node.js 22.12 or newer is recommended for local development.
 
 ```bash
 git clone https://github.com/Developer-Dave1/ecommerce_store.git
@@ -153,15 +105,7 @@ The commands below use PostgreSQL CLI connection defaults. Supply `-h localhost 
 
 ### 3. Create the database and load sample products
 
-**Existing installations:** if you previously used `ecommerce_test` for application data, stop the backend and other connections to that database, then rename it once:
-
-```bash
-psql -v ON_ERROR_STOP=1 -d postgres -c "ALTER DATABASE ecommerce_test RENAME TO ecommerce_store;"
-```
-
-This preserves existing tables and data. Set `PGDATABASE=ecommerce_store` in any existing `server/.env`, then restart the backend. If your database has already been renamed, skip this command. Existing installations should skip the fresh-database commands below.
-
-**Fresh installations:** create and initialize the application database as follows.
+If you already have an application database, see [Existing databases](#existing-databases).
 
 Run these commands from the repository root against a **new, empty database**:
 
@@ -171,9 +115,7 @@ psql -v ON_ERROR_STOP=1 -d ecommerce_store -f server/db/schema.sql
 psql -v ON_ERROR_STOP=1 -d ecommerce_store -f server/db/seed.sql
 ```
 
-`schema.sql` creates all application tables, including the PostgreSQL session table and its expiration index. The seed adds 20 sample products, including an out-of-stock item, and two labeled demo reviews per product. On an existing database, rerun just the seed command to add missing sample products and demo reviews while preserving existing prices, descriptions, and inventory.
-
-The fresh schema already includes `users.is_admin`. The migration in `server/db/migrations/` adds it to existing databases that lack the field.
+The schema includes the session table and its expiration index. The seed loads 20 sample products, including an out-of-stock item, and two labeled demo reviews per product.
 
 ### 4. Start the backend
 
@@ -201,6 +143,18 @@ Keep both servers running. Vite proxies `/login`, `/signup`, `/session`, `/logou
 
 If you change the backend port, update the proxy targets in `client/vite.config.js` as well.
 
+### Existing databases
+
+If you previously used `ecommerce_test` for application data, stop the backend and other connections to that database, then rename it once:
+
+```bash
+psql -v ON_ERROR_STOP=1 -d postgres -c "ALTER DATABASE ecommerce_test RENAME TO ecommerce_store;"
+```
+
+This preserves existing tables and data. Set `PGDATABASE=ecommerce_store` in any existing `server/.env`, then restart the backend.
+
+If your existing `users` table lacks `is_admin`, apply [the admin migration](server/db/migrations/002_add_user_is_admin.sql). You can rerun `server/db/seed.sql` to add missing sample products and demo reviews while preserving existing prices, descriptions, and inventory.
+
 ## Admin editing demo
 
 1. Create a local account named `demo` through **Login → Sign up**.
@@ -214,6 +168,23 @@ If you change the backend port, update the proxy targets in `client/vite.config.
 4. Open a product, choose **Edit product**, change a field, and save. The product details update and the shared MessageBar shows **Product updated successfully.**
 
 Express checks the session’s admin role and validates the update before saving it to PostgreSQL. A regular account cannot save edits through the admin endpoint.
+
+## Storefront API
+
+These are the Express routes used by the React storefront. Sign-in state is carried by the session cookie. In local development, Vite exposes the cart routes to the browser under `/api/cart`.
+
+| Access | Method and path | Purpose |
+| --- | --- | --- |
+| Public | `GET /products` | Load the catalog. Pass `?page=1` for six products and pagination metadata. |
+| Public | `GET /products/item/:product_id/reviews` | List product reviews. |
+| Public | `POST /signup`, `POST /login` | Create an account or sign in. Both establish a session. |
+| Public | `POST /logout` | End the current session. |
+| Signed-in | `GET /session` | Restore the current username and admin role. |
+| Signed-in | `GET /cart`, `POST /cart/add`, `POST /cart/remove` | Load the saved cart, reserve stock, or remove a row and return its units to stock. |
+| Signed-in | `POST /products/item/:product_id/review`, `POST /products/item/:product_id/review/delete` | Post or delete the current user's review. Posting accepts `product_id` and `comment`. |
+| Admin | `PUT /admin/:product_id` | Save `product_name`, `price`, `quantity`, and `description`. |
+
+The category and single-product handlers are incomplete. The storefront loads product details from the catalog.
 
 ## Testing and development commands
 
