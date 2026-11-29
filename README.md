@@ -1,4 +1,4 @@
-<img src="./client/src/assets/essentials-favicon.png" alt="Essentials shopping bag logo" width="64">
+![Essentials storefront on a laptop, with an overview of the app’s features and technology stack](docs/essentials_thumbnail.png)
 
 # Essentials — E-commerce Portfolio Project
 
