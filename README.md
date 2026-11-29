@@ -165,11 +165,13 @@ On this project's local demo database, sign in as `testuser` with password `esse
 
 ## Admin editing demo
 
-1. Create a local account named `demo` through **Login → Sign up**.
+On the existing local demo database, sign in as `admin` with password `essentialsadmin` and skip to step 4. On a fresh local install, follow all four steps.
+
+1. Create an account named `admin` with password `essentialsadmin` through **Login → Sign up**.
 2. From a terminal, promote the local account.
 
    ```bash
-   psql -d ecommerce_store -c "UPDATE users SET is_admin = TRUE WHERE username = 'demo';"
+   psql -d ecommerce_store -c "UPDATE users SET is_admin = TRUE WHERE username = 'admin';"
    ```
 
 3. Log out and log back in to refresh the session role.
