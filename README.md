@@ -186,6 +186,8 @@ These are the Express routes used by the React storefront. Sign-in state is carr
 
 The category and single-product handlers are incomplete. The storefront loads product details from the catalog.
 
+On page load, the storefront calls `GET /session` to restore the signed-in state after a refresh. Guests can browse products and read reviews. Cart and review changes require a session, and product updates require the admin role.
+
 ## Testing and development commands
 
 | Directory | Command | Purpose |
