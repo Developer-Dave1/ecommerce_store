@@ -75,7 +75,7 @@ export async function createUser(
 export function getSession(req: Request, res: Response): Response {
   res.set('Cache-Control', 'no-store');
   if (!req.session.user_id || !req.session.username) {
-    return res.status(401).json({ error: 'Please log in.' });
+    return res.status(204).end();
   }
   return res.json({ username: req.session.username, isAdmin: req.session.isAdmin === true });
 }

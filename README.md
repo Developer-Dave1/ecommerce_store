@@ -179,7 +179,7 @@ These are the Express routes used by the React storefront. Sign-in state is carr
 | Public | `GET /products/item/:product_id/reviews` | List product reviews. |
 | Public | `POST /signup`, `POST /login` | Create an account or sign in. Both establish a session. |
 | Public | `POST /logout` | End the current session. |
-| Signed-in | `GET /session` | Restore the current username and admin role. |
+| Public | `GET /session` | Return the current username and admin role, or `204 No Content` for a guest. |
 | Signed-in | `GET /cart`, `POST /cart/add`, `POST /cart/remove` | Load the saved cart, reserve stock, or remove a row and return its units to stock. |
 | Signed-in | `POST /products/item/:product_id/review`, `POST /products/item/:product_id/review/delete` | Post or delete the current user's review. Posting accepts `product_id` and `comment`. |
 | Admin | `PUT /admin/:product_id` | Save `product_name`, `price`, `quantity`, and `description`. |

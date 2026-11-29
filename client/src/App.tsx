@@ -106,7 +106,8 @@ function App() {
     async function restoreSession() {
       try {
         const response = await fetch("/session");
-        if (!response.ok) return;
+        if (response.status === 204 || response.status === 401) return;
+        if (!response.ok) throw new Error(`Session check failed: ${response.status}`);
         const identity: LoginIdentity = await response.json();
         if (sessionVersion.current === 0) signIn(identity.username, identity.isAdmin);
       } catch (error) {
