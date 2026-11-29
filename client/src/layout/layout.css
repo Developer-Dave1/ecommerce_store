@@ -118,11 +118,26 @@
   }
 }
 
-.store-status:not(:empty) {
+.store-status {
   position: sticky;
   top: 0.75rem;
   z-index: 10;
+  align-items: center;
+  block-size: calc(1lh + 2rem + 2px);
   margin-block: 1rem;
+  pointer-events: none;
+}
+
+.store-status .alert {
+  max-block-size: 100%;
+  overflow: auto;
+  pointer-events: auto;
+}
+
+@media (max-width: 575.98px) {
+  .store-status {
+    block-size: calc(2lh + 2rem + 2px);
+  }
 }
 
 .header-bar {
