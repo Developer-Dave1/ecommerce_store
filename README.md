@@ -63,6 +63,10 @@ The PostgreSQL schema defines users, products, carts, reviews, and sessions. The
 | `server/tests/` | Backend Jest suites |
 | `sharedTypes/` | Types shared by the frontend and backend |
 
+### Database schema
+
+![Entity relationship diagram showing users and products linked to cart rows and reviews, plus the standalone session table](docs/database-erd.png)
+
 ## Local setup
 
 ### 1. Prerequisites and installation
