@@ -2,7 +2,7 @@ type LayoutProps = {
   isAuthenticated: boolean;
   isAdmin: boolean;
   onLoginClick: () => void;
-  onLogoutSuccess: () => void;
+  onLogoutError: () => void;
   feedback: Feedback | null;
   cartCount: number;
   pagination?: { currentPage: number; totalPages: number };

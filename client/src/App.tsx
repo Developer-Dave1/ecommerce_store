@@ -3,7 +3,6 @@ import {
   Routes,
   Route,
   useLocation,
-  useNavigate,
   useSearchParams,
 } from "react-router";
 
@@ -25,7 +24,6 @@ const CART_LOADING_MESSAGE = "Your saved cart is still loading. Please try again
 
 function App() {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedPage = searchParams.get("page") ?? "1";
   const [cartProducts, setCartProducts] = useState<Product[]>([]);
@@ -236,16 +234,10 @@ function App() {
           setFeedback(null);
           setShowLogin(true);
         }}
-        onLogoutSuccess={() => {
-          sessionVersion.current += 1;
-          setIsAuthenticated(false);
-          setUsername("");
-          setIsAdmin(false);
-          setCartProducts([]);
-          setIsCartLoading(false);
-          setFeedback(null);
-          navigate("/", { replace: true });
-        }}
+        onLogoutError={() => setFeedback({
+          text: "Unable to log out. Please try again.",
+          variant: "danger",
+        })}
       />}>
         <Route
           index

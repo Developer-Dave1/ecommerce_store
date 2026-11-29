@@ -5,22 +5,20 @@ import { Pagination } from "../pagination/Pagination";
 import "./layout.css";
 import essentialsLogo from "../assets/essentials-favicon.png";
 
-async function logoutUser(onLogoutSuccess: () => void) {
-
+async function logoutUser(onLogoutError: () => void) {
   try {
     const response = await fetch('/logout', {
-       method: 'POST',
-      });
+      method: 'POST',
+    });
 
-    if (response.ok) {
-      onLogoutSuccess();
-    } else {
+    if (!response.ok) {
       throw new Error('There was an error logging out.');
     }
 
+    window.location.replace('/');
   } catch (error) {
     console.error('Logout failed:', error);
-
+    onLogoutError();
   }
 }
 
@@ -98,7 +96,7 @@ const MessageBar = ({ feedback }: { feedback: Feedback | null }) => {
 }
 
 
-function LayoutComponents({ feedback, cartCount, onLoginClick, onLogoutSuccess, isAuthenticated, isAdmin, pagination }: LayoutProps) {
+function LayoutComponents({ feedback, cartCount, onLoginClick, onLogoutError, isAuthenticated, isAdmin, pagination }: LayoutProps) {
   const navigate = useNavigate();
 
   return (
@@ -110,7 +108,7 @@ function LayoutComponents({ feedback, cartCount, onLoginClick, onLogoutSuccess, 
       <NavBar
         isAuthenticated={isAuthenticated}
         isAdmin={isAdmin}
-        onAuthClick={isAuthenticated ? () => logoutUser(onLogoutSuccess) : onLoginClick}
+        onAuthClick={isAuthenticated ? () => logoutUser(onLogoutError) : onLoginClick}
         allProductsClick={() => navigate("/")}
         cart={{ count: cartCount, onClick: () => navigate("/cart") }}
       />
