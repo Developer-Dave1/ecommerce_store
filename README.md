@@ -194,7 +194,7 @@ These are the Express routes used by the React storefront. Sign-in state is carr
 | Signed-in | `POST /products/item/:product_id/review`, `POST /products/item/:product_id/review/delete` | Post or delete the current user's review. Posting accepts `product_id` and `comment`. |
 | Admin | `PUT /admin/:product_id` | Save `product_name`, `price`, `quantity`, and `description`. |
 
-The category and single-product handlers are incomplete. The storefront loads product details from the catalog.
+The storefront loads product details from the catalog.
 
 On page load, the storefront calls `GET /session` to restore the signed-in state after a refresh. Guests can browse products and read reviews. Cart and review changes require a session, and product updates require the admin role.
 
