@@ -37,6 +37,8 @@ const ProductPage = ({
     );
   }
 
+  const inStock = product.quantity > 0;
+
   return (
     <main className="container py-4">
       <div className="mt-4">
@@ -59,9 +61,16 @@ const ProductPage = ({
           </div>
         </div>
 
+        <p
+          className={`text-center fw-semibold mb-2 ${inStock ? 'text-success' : 'text-danger'}`}
+          role="status"
+          aria-atomic="true"
+        >
+          {inStock ? `${product.quantity} in stock` : 'Out of stock'}
+        </p>
         <div className="d-flex flex-wrap justify-content-center gap-3 mb-4">
           <AddToCartButton
-            disabled={product.quantity <= 0}
+            disabled={!inStock}
             onClick={() => onAddToCartClick(product)}
           />
           {
@@ -89,12 +98,6 @@ const ProductPage = ({
             <div>
               <dt className="text-body-secondary fw-normal mb-1">Price</dt>
               <dd className="fs-4 fw-semibold mb-0">${Number(product.price).toFixed(2)}</dd>
-            </div>
-            <div>
-              <dt className="text-body-secondary fw-normal mb-1">Availability</dt>
-              <dd className={`mb-0 fs-4 fw-semibold ${product.quantity > 0 ? 'text-success' : 'text-danger'}`}>
-                {product.quantity > 0 ? `${product.quantity} in stock` : 'Out of stock'}
-              </dd>
             </div>
           </dl>
           <h4 className="product-page-description-heading mb-2">About this product</h4>
