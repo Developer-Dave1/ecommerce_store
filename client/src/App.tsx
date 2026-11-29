@@ -18,7 +18,7 @@ import { ProductPage } from "./products/ProductPage";
 import { CartPage } from "./cart/CartPage";
 import { updateCart } from "./cart/cartUtils";
 import { AllProducts } from "./products/AllProducts";
-import { loadStore } from "./appUtilities";
+import { loadStore, LOGOUT_FEEDBACK_KEY } from "./appUtilities";
 
 const CART_LOADING_MESSAGE = "Your saved cart is still loading. Please try again in a moment.";
 
@@ -115,6 +115,16 @@ function App() {
 
     restoreSession();
   }, [showLogin, isAuthenticated]);
+
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(LOGOUT_FEEDBACK_KEY) !== "true") return;
+      window.sessionStorage.removeItem(LOGOUT_FEEDBACK_KEY);
+      setFeedback({ text: "Logged out successfully.", variant: "success" });
+    } catch {
+      // Session storage may be unavailable in some browsers.
+    }
+  }, []);
 
   useEffect(() => {
     if (feedback?.variant !== "success") return;
