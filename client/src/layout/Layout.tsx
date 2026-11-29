@@ -2,11 +2,10 @@ import { Outlet, useNavigate } from "react-router";
 import type { LayoutProps, TitleImageProps, NavBarProps, Feedback } from "./layoutTypes";
 import { LogoutButton } from "../buttons/Buttons";
 import { Pagination } from "../pagination/Pagination";
-import { LOGOUT_FEEDBACK_KEY } from "../appUtilities";
 import "./layout.css";
 import essentialsLogo from "../assets/essentials-favicon.png";
 
-async function logoutUser(onLogoutError: () => void) {
+async function logoutUser(onLogoutSuccess: () => void, onLogoutError: () => void) {
   try {
     const response = await fetch('/logout', {
       method: 'POST',
@@ -21,12 +20,7 @@ async function logoutUser(onLogoutError: () => void) {
     return;
   }
 
-  try {
-    window.sessionStorage.setItem(LOGOUT_FEEDBACK_KEY, 'true');
-  } catch {
-    // The redirect still works when session storage is unavailable.
-  }
-  window.location.replace('/');
+  onLogoutSuccess();
 }
 
 
@@ -103,7 +97,7 @@ const MessageBar = ({ feedback }: { feedback: Feedback | null }) => {
 }
 
 
-function LayoutComponents({ feedback, cartCount, onLoginClick, onLogoutError, isAuthenticated, isAdmin, pagination }: LayoutProps) {
+function LayoutComponents({ feedback, cartCount, onLoginClick, onLogoutSuccess, onLogoutError, isAuthenticated, isAdmin, pagination }: LayoutProps) {
   const navigate = useNavigate();
 
   return (
@@ -115,7 +109,13 @@ function LayoutComponents({ feedback, cartCount, onLoginClick, onLogoutError, is
       <NavBar
         isAuthenticated={isAuthenticated}
         isAdmin={isAdmin}
-        onAuthClick={isAuthenticated ? () => logoutUser(onLogoutError) : onLoginClick}
+        onAuthClick={isAuthenticated ? (event) => {
+          event.preventDefault();
+          void logoutUser(() => {
+            onLogoutSuccess();
+            navigate("/", { replace: true });
+          }, onLogoutError);
+        } : onLoginClick}
         allProductsClick={() => navigate("/")}
         cart={{ count: cartCount, onClick: () => navigate("/cart") }}
       />

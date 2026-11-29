@@ -1,4 +1,5 @@
 import type { BasicButtonProps } from "./buttonTypes";
+import type { MouseEventHandler } from "react";
 import { Link } from "react-router";
 import "./buttons.css";
 
@@ -41,7 +42,7 @@ const AddToCartButton = ({
   );
 };
 
-const LogoutButton = ({ label, onClick }: Pick<BasicButtonProps, "onClick"> & { label: string }) => {
+const LogoutButton = ({ label, onClick }: { label: string; onClick: MouseEventHandler<HTMLButtonElement> }) => {
   return (
     <button type="button" className="btn btn-danger" onClick={onClick}>
       {label}

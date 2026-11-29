@@ -1,7 +1,10 @@
+import type { MouseEventHandler } from "react";
+
 type LayoutProps = {
   isAuthenticated: boolean;
   isAdmin: boolean;
   onLoginClick: () => void;
+  onLogoutSuccess: () => void;
   onLogoutError: () => void;
   feedback: Feedback | null;
   cartCount: number;
@@ -15,7 +18,7 @@ interface TitleImageProps {
 type NavBarProps = {
   isAuthenticated: boolean;
   isAdmin?: boolean;
-  onAuthClick: () => void;
+  onAuthClick: MouseEventHandler<HTMLButtonElement>;
   allProductsClick: () => void;
   cart?: { count: number; onClick: () => void };
 };
