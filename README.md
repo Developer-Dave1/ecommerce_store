@@ -159,6 +159,10 @@ This preserves existing tables and data. Set `PGDATABASE=ecommerce_store` in any
 
 If your existing `users` table lacks `is_admin`, apply [the admin migration](server/db/migrations/002_add_user_is_admin.sql). You can rerun `server/db/seed.sql` to add missing sample products and demo reviews while preserving existing prices, descriptions, and inventory.
 
+## Local customer demo
+
+On this project's local demo database, sign in as `testuser` with password `essentialspwhere` to try the saved cart and review flows as a regular customer. On a fresh install, create the account through **Login → Sign up**. The seed loads products and reviews.
+
 ## Admin editing demo
 
 1. Create a local account named `demo` through **Login → Sign up**.
